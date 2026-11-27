@@ -29,10 +29,11 @@ void main() {
     });
 
     test('moving on skips the days left out and drops past ones', () {
-      final t = weekly()
-          .withoutOccurrence(DateTime(2026, 12, 4))
-          .withoutOccurrence(DateTime(2027, 1, 1))
-          .nextOccurrence();
+      final t =
+          weekly()
+              .withoutOccurrence(DateTime(2026, 12, 4))
+              .withoutOccurrence(DateTime(2027, 1, 1))
+              .nextOccurrence();
       expect(t.dueDate, DateTime(2026, 12, 11, 19));
       expect(t.recurrenceExceptions, [DateTime(2027, 1, 1)]);
     });
