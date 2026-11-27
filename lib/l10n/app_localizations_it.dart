@@ -2492,7 +2492,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cryptoSetupBody =>
-      'Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l\'impronta o il blocco schermo, senza codici da ricordare.';
+      'Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l\'impronta o il blocco schermo, senza codici da ricordare. Se non riesci a crearla, potrai continuare senza cifratura.';
 
   @override
   String get cryptoSetupSubmit => 'Crea la passkey';

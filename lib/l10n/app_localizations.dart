@@ -4271,7 +4271,7 @@ abstract class AppLocalizations {
   /// No description provided for @cryptoSetupBody.
   ///
   /// In it, this message translates to:
-  /// **'Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l\'impronta o il blocco schermo, senza codici da ricordare.'**
+  /// **'Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l\'impronta o il blocco schermo, senza codici da ricordare. Se non riesci a crearla, potrai continuare senza cifratura.'**
   String get cryptoSetupBody;
 
   /// No description provided for @cryptoSetupSubmit.

@@ -949,7 +949,7 @@
   "sharedWithMeSection": "Condivisi con me",
   "sharedByMeSection": "Condivisi da me",
   "cryptoSetupTitle": "Proteggi i tuoi dati",
-  "cryptoSetupBody": "Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l'impronta o il blocco schermo, senza codici da ricordare.",
+  "cryptoSetupBody": "Note, task ed eventi vengono cifrati sul tuo dispositivo prima di essere salvati: nessun altro può leggerli, nemmeno chi gestisce Taskenda. Crea una passkey: su un nuovo dispositivo li sbloccherai con l'impronta o il blocco schermo, senza codici da ricordare. Se non riesci a crearla, potrai continuare senza cifratura.",
   "cryptoSetupSubmit": "Crea la passkey",
   "cryptoSkip": "Continua senza cifratura",
   "cryptoSkipTitle": "Continuare senza cifratura?",

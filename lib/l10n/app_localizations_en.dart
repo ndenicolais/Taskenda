@@ -2473,7 +2473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cryptoSetupBody =>
-      'Notes, tasks and events are encrypted on your device before they are saved: nobody else can read them, not even the people who run Taskenda. Create a passkey: on a new device you will unlock them with your fingerprint or screen lock, with no code to remember.';
+      'Notes, tasks and events are encrypted on your device before they are saved: nobody else can read them, not even the people who run Taskenda. Create a passkey: on a new device you will unlock them with your fingerprint or screen lock, with no code to remember. If you can\'t create one, you can continue without encryption.';
 
   @override
   String get cryptoSetupSubmit => 'Create the passkey';

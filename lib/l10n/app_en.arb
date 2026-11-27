@@ -741,7 +741,7 @@
   "sharedWithMeSection": "Shared with me",
   "sharedByMeSection": "Shared by me",
   "cryptoSetupTitle": "Protect your data",
-  "cryptoSetupBody": "Notes, tasks and events are encrypted on your device before they are saved: nobody else can read them, not even the people who run Taskenda. Create a passkey: on a new device you will unlock them with your fingerprint or screen lock, with no code to remember.",
+  "cryptoSetupBody": "Notes, tasks and events are encrypted on your device before they are saved: nobody else can read them, not even the people who run Taskenda. Create a passkey: on a new device you will unlock them with your fingerprint or screen lock, with no code to remember. If you can't create one, you can continue without encryption.",
   "cryptoSetupSubmit": "Create the passkey",
   "cryptoSkip": "Continue without encryption",
   "cryptoSkipTitle": "Continue without encryption?",
