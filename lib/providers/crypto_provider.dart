@@ -97,12 +97,11 @@ class CryptoOfflineException implements Exception {
 
 // ─── Providers ────────────────────────────────────────────────────────────────
 
-/// Whether this build has end-to-end encryption: `--dart-define=E2EE=true`.
-/// Off by default until the release of encryption (guides/E2EE_PLAN.md):
-/// an app without it keeps working like before (documents in clear, no
-/// unlock screen), compatible with the devices still on the previous
-/// version.
-const e2eeBuildFlag = bool.fromEnvironment('E2EE');
+/// Whether this build has end-to-end encryption (guides/E2EE_PLAN.md): on
+/// by default; `--dart-define=E2EE=false` builds the app from before it
+/// (documents in clear, no unlock screen), which can't write the data of an
+/// account that already has keys.
+const e2eeBuildFlag = bool.fromEnvironment('E2EE', defaultValue: true);
 
 /// [e2eeBuildFlag], overridden by the tests.
 final e2eeEnabledProvider = Provider<bool>((ref) => e2eeBuildFlag);

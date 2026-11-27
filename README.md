@@ -84,7 +84,7 @@ Open [taskenda21.web.app](https://taskenda21.web.app) in a recent browser and si
 | State management | Riverpod |
 | Cloud database | Cloud Firestore (with offline persistence) |
 | Authentication | Firebase Auth + Google Sign In |
-| End-to-end encryption (in development, off by default: `--dart-define=E2EE=true`) | cryptography (AES-256-GCM, HKDF, X25519), passkeys (WebAuthn PRF), flutter_secure_storage |
+| End-to-end encryption (passkey, optional recovery code; `--dart-define=E2EE=false` turns it off) | cryptography (AES-256-GCM, HKDF, X25519), passkeys (WebAuthn PRF), flutter_secure_storage |
 | Local persistence | SharedPreferences, app documents folder (audio, backups) |
 | Fonts | Manrope (titles) and Inter (text), plus six note fonts (bundled) |
 | Icons | Material Icons |
