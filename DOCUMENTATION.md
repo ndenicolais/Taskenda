@@ -53,7 +53,7 @@ Languages: Italian and English (see [Localization](#10-localization)). Themes: l
 | Local persistence | [shared_preferences](https://pub.dev/packages/shared_preferences) (settings), [path_provider](https://pub.dev/packages/path_provider) (audio files, automatic backups) |
 | Notifications | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications), [timezone](https://pub.dev/packages/timezone), [flutter_timezone](https://pub.dev/packages/flutter_timezone) |
 | Audio | [record](https://pub.dev/packages/record) (recording), [just_audio](https://pub.dev/packages/just_audio) (playback) |
-| Markdown | Stored as Markdown, shown formatted by `NoteMarkdownController` (`flutter_markdown` is still in `pubspec.yaml` but no longer used) |
+| Markdown | Stored as Markdown, shown formatted by `NoteMarkdownController` (no package) |
 | Charts | [fl_chart](https://pub.dev/packages/fl_chart) |
 | PDF and sharing | [pdf](https://pub.dev/packages/pdf), [printing](https://pub.dev/packages/printing), [share_plus](https://pub.dev/packages/share_plus) |
 | Files and backups | [file_picker](https://pub.dev/packages/file_picker), [archive](https://pub.dev/packages/archive) |
@@ -771,7 +771,6 @@ dependencies:
 
   share_plus: ^13.3.1             # Share exported files
   file_picker: ^13.2.0            # Import JSON/ICS
-  flutter_markdown: ^0.7.6        # No longer used (the note editor formats the text itself)
   fl_chart: ^0.68.0               # Statistics charts
   home_widget: ^0.9.1             # Android Home screen widgets
 

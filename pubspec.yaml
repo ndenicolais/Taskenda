@@ -43,9 +43,6 @@ dependencies:
   # File Picker
   file_picker: ^13.2.0
 
-  # Markdown
-  flutter_markdown: ^0.7.6
-
   # Charts
   fl_chart: ^0.68.0
 
