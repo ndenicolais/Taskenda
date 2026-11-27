@@ -9,7 +9,6 @@
 // GitHub: https://github.com/ndenicolais
 
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -27,7 +26,6 @@ import '../../theme/app_font_sizes.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/audio_service.dart';
 import '../../utils/link_utils.dart';
-import '../../utils/markdown_format.dart';
 import '../../utils/picker_defaults.dart';
 import '../../widgets/reminder_banner.dart';
 import '../../widgets/shared/app_dialogs.dart';
@@ -46,7 +44,6 @@ import 'note_editor_bottom_bar.dart';
 import 'note_editor_controller.dart';
 import 'note_format_bar.dart';
 import 'note_insert_link_sheet.dart';
-import 'note_markdown_style.dart';
 import 'note_labels_section.dart';
 import 'note_labels_sheet.dart';
 import 'note_link_sheet.dart';
@@ -71,15 +68,12 @@ class NoteEditorScreen extends ConsumerStatefulWidget {
 
 class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   late NoteEditorController _controller;
-  late TextEditingController _contentController;
+  late NoteMarkdownController _contentController;
   late TextEditingController _titleController;
   late FocusNode _titleFocusNode;
   late FocusNode _contentFocusNode;
   bool _isApplyingUndoRedo = false;
 
-  /// Whether the content shows as the editable Markdown text (the default)
-  /// or as the formatted, read-only preview chosen with the app bar toggle.
-  bool _editingContent = true;
   String _lastTitle = '';
   String _lastContent = '';
 
@@ -95,14 +89,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     _contentFocusNode = FocusNode();
 
     _titleController = TextEditingController(text: _note.title);
-    // Shows the Markdown already formatted while editing.
-    _contentController = NoteMarkdownController(
-      text: _note.content,
-      focusNode: _contentFocusNode,
-    );
+    // Shows the content already formatted, without its Markdown syntax.
+    _contentController = NoteMarkdownController(markdown: _note.content);
 
     _lastTitle = _titleController.text;
-    _lastContent = _contentController.text;
+    _lastContent = _contentController.markdown;
 
     _titleFocusNode.addListener(_onTitleFocusChanged);
     _contentFocusNode.addListener(_onContentFocusChanged);
@@ -142,28 +133,14 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   void _onContentFocusChanged() {
     final focused = _contentFocusNode.hasFocus;
     if (!focused && !_isApplyingUndoRedo) {
-      _commitContentChange(_contentController.text);
+      _commitContentChange(_contentController.markdown);
     }
     // Rebuilds for the formatting bar.
     setState(() {});
   }
 
-  /// App bar toggle: the formatted preview, or back to the text. Leaving
-  /// the text commits it first.
-  void _togglePreview() {
-    if (_editingContent) {
-      _contentFocusNode.unfocus();
-      _commitContentChange(_contentController.text);
-      setState(() => _editingContent = false);
-    } else {
-      setState(() => _editingContent = true);
-    }
-  }
-
-  /// Switches the content to the editable field and focuses it, with the
-  /// cursor at [offset] (the end by default).
-  void _startEditingContent([int? offset]) {
-    setState(() => _editingContent = true);
+  /// Focuses the content with the cursor at [offset] (the end by default).
+  void _focusContentAt([int? offset]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final text = _contentController.text;
@@ -175,17 +152,18 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   }
 
   /// Commits and saves a content edit made by the formatting bar or by
-  /// ticking a box in the formatted view.
+  /// ticking a box.
   void _onContentEdited() {
-    _commitContentChange(_contentController.text);
+    _commitContentChange(_contentController.markdown);
     _save();
   }
 
-  void _toggleTaskItem(int index) {
-    final text = toggleTaskItem(_contentController.text, index);
-    if (text == _contentController.text) return;
-    setState(() => _contentController.text = text);
-    _onContentEdited();
+  /// A tap on the box of a task line ticks it.
+  void _onContentTap() {
+    final offset = _contentController.requestedOffset;
+    if (offset != null && _contentController.toggleBoxAt(offset)) {
+      _onContentEdited();
+    }
   }
 
   void _onTitleTextChanged() {
@@ -198,7 +176,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   void _onContentTextChanged() {
     if (_isApplyingUndoRedo) return;
-    final current = _contentController.text;
+    final current = _contentController.markdown;
     if (_endsWithWordBoundary(current)) {
       _commitContentChange(current);
     }
@@ -235,7 +213,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   void _save() {
     notifyOnError(
-      _controller.save(_titleController.text, _contentController.text),
+      _controller.save(_titleController.text, _contentController.markdown),
       context,
     );
   }
@@ -324,7 +302,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final undoneNote = _controller.performUndo();
     if (undoneNote != null) {
       _titleController.text = undoneNote.title;
-      _contentController.text = undoneNote.content;
+      _contentController.markdown = undoneNote.content;
       _lastTitle = undoneNote.title;
       _lastContent = undoneNote.content;
     }
@@ -336,7 +314,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final redoneNote = _controller.performRedo();
     if (redoneNote != null) {
       _titleController.text = redoneNote.title;
-      _contentController.text = redoneNote.content;
+      _contentController.markdown = redoneNote.content;
       _lastTitle = redoneNote.title;
       _lastContent = redoneNote.content;
     }
@@ -379,7 +357,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _showCollaboratorsSheet() async {
     final saving = _controller.save(
       _titleController.text,
-      _contentController.text,
+      _contentController.markdown,
     );
     notifyOnError(saving, context);
     if (!ref.read(notesByIdProvider).containsKey(_note.id)) {
@@ -428,7 +406,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _insertLink() async {
     final value = _contentController.value;
     final sel = value.selection;
-    final hasCursor = sel.isValid && _editingContent;
+    final hasCursor = sel.isValid;
     final link = await showInsertLinkSheet(
       context,
       initialText: hasCursor ? sel.textInside(value.text) : '',
@@ -440,10 +418,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final end = hasCursor ? sel.end : text.length;
     final newText = text.replaceRange(start, end, link);
     _contentController.text = newText;
-    _commitContentChange(newText);
+    _commitContentChange(_contentController.markdown);
     _save();
     // The sheet took the focus: go back to editing after the link.
-    _startEditingContent(start + link.length);
+    _focusContentAt(start + link.length);
   }
 
   Future<void> _openLink(String? href) async {
@@ -478,41 +456,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       color: effectiveFg,
       fontFamily: s.fontFamily,
       fontSize: s.fontSize,
-    );
-  }
-
-  /// The content rendered as Markdown with the note's style (preview,
-  /// read-only): links open, task boxes tick in place.
-  Widget _formattedContent(BuildContext context) {
-    final style = _contentStyle(context);
-    // Boxes are built in text order, so the n-th one maps to the n-th task.
-    var box = 0;
-    return SelectionArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
-        ),
-        child: MarkdownBody(
-          data: _contentController.text,
-          styleSheet: noteMarkdownStyleSheet(style),
-          onTapLink: (_, href, _) => _openLink(href),
-          checkboxBuilder: (checked) {
-            final index = box++;
-            return GestureDetector(
-              onTap: () => _toggleTaskItem(index),
-              child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: Icon(
-                  checked ? Icons.check_box : Icons.check_box_outline_blank,
-                  size: (style.fontSize ?? 14) * 1.3,
-                  color: style.color,
-                ),
-              ),
-            );
-          },
-        ),
-      ),
     );
   }
 
@@ -660,8 +603,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             },
             onShare: _shareNote,
             onCollaborators: _showCollaboratorsSheet,
-            previewing: _note.type == NoteType.note ? !_editingContent : null,
-            onTogglePreview: _togglePreview,
           ),
           body: Column(
             children: [
@@ -710,8 +651,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                           _save();
                         },
                       )
-                    else if (!_editingContent)
-                      _formattedContent(context)
                     else
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -722,6 +661,13 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                           textCapitalization: TextCapitalization.sentences,
                           focusNode: _contentFocusNode,
                           style: _contentStyle(context),
+                          // Empty lines (and headings still empty) keep the
+                          // height of a line of text.
+                          strutStyle: StrutStyle.fromTextStyle(
+                            _contentStyle(context),
+                          ),
+                          inputFormatters: const [NoteLiveFormatter()],
+                          onTap: _onContentTap,
                           maxLines: null,
                           textAlignVertical: TextAlignVertical.top,
                           decoration: InputDecoration(
@@ -757,6 +703,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                   background: effectiveBg,
                   onChanged: _onContentEdited,
                   onInsertLink: _insertLink,
+                  onOpenLink: _openLink,
                 )
               else
                 Padding(

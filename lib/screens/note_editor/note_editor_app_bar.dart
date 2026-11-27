@@ -31,14 +31,7 @@ class NoteEditorAppBar extends ConsumerWidget implements PreferredSizeWidget {
     required this.onArchive,
     required this.onShare,
     required this.onCollaborators,
-    this.previewing,
-    this.onTogglePreview,
   });
-
-  /// Whether the formatted preview is shown; null hides the toggle
-  /// (checklists have no Markdown).
-  final bool? previewing;
-  final VoidCallback? onTogglePreview;
 
   final NoteModel note;
   final Color effectiveBg;
@@ -71,17 +64,6 @@ class NoteEditorAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 : const SizedBox(height: AppSpacing.xxs),
       ),
       actions: [
-        if (previewing != null)
-          IconButton(
-            icon: Icon(
-              previewing! ? Icons.edit_outlined : Icons.visibility_outlined,
-            ),
-            onPressed: onTogglePreview,
-            tooltip:
-                previewing!
-                    ? context.l10n.editorEditText
-                    : context.l10n.editorShowPreview,
-          ),
         IconButton(
           icon: const Icon(Icons.undo),
           onPressed: history.canUndo ? onUndo : null,

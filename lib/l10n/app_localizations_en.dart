@@ -466,12 +466,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorRedo => 'Redo';
 
   @override
-  String get editorShowPreview => 'Preview';
-
-  @override
-  String get editorEditText => 'Edit text';
-
-  @override
   String get editorFormatHeading => 'Heading';
 
   @override
@@ -485,6 +479,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorInsertLink => 'Insert link';
+
+  @override
+  String get editorOpenLink => 'Open link';
 
   @override
   String get editorShare => 'Share';

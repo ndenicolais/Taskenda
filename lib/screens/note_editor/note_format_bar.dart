@@ -11,11 +11,14 @@
 import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../utils/markdown_format.dart';
+import 'note_markdown_controller.dart';
 
 /// Formatting buttons shown above the keyboard while the note content is
-/// being edited. Each one applies Markdown to the selection of
-/// [controller]; [onChanged] then commits the new text. Counts as part of
-/// the text field for taps, so pressing a button keeps the keyboard open.
+/// being edited. Each one formats the selection of [controller] (as
+/// Markdown, hidden in the editor); [onChanged] then commits the new text.
+/// With the cursor on a web link, "Open link" comes first. Counts as part
+/// of the text field for taps, so pressing a button keeps the keyboard
+/// open.
 class NoteFormatBar extends StatelessWidget {
   const NoteFormatBar({
     super.key,
@@ -24,18 +27,20 @@ class NoteFormatBar extends StatelessWidget {
     required this.background,
     required this.onChanged,
     required this.onInsertLink,
+    required this.onOpenLink,
   });
 
-  final TextEditingController controller;
+  final NoteMarkdownController controller;
 
   /// Icon color, readable on [background].
   final Color color;
   final Color background;
   final VoidCallback onChanged;
   final VoidCallback onInsertLink;
+  final ValueChanged<String> onOpenLink;
 
   void _apply(TextEditingValue Function(TextEditingValue) edit) {
-    controller.value = edit(controller.value);
+    controller.editAsMarkdown(edit);
     onChanged();
   }
 
@@ -60,6 +65,23 @@ class NoteFormatBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller,
+                  builder: (_, value, _) {
+                    final sel = value.selection;
+                    final href =
+                        sel.isValid && sel.isCollapsed
+                            ? noteLinkAt(value.text, sel.baseOffset)
+                            : null;
+                    return href == null
+                        ? const SizedBox.shrink()
+                        : button(
+                          Icons.open_in_new,
+                          l10n.editorOpenLink,
+                          () => onOpenLink(href),
+                        );
+                  },
+                ),
                 button(
                   Icons.format_bold,
                   l10n.commonBold,

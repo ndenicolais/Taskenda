@@ -467,12 +467,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get editorRedo => 'Ripeti';
 
   @override
-  String get editorShowPreview => 'Anteprima';
-
-  @override
-  String get editorEditText => 'Modifica testo';
-
-  @override
   String get editorFormatHeading => 'Titoletto';
 
   @override
@@ -486,6 +480,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editorInsertLink => 'Inserisci link';
+
+  @override
+  String get editorOpenLink => 'Apri link';
 
   @override
   String get editorShare => 'Condividi';

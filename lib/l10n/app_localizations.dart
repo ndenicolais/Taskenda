@@ -968,18 +968,6 @@ abstract class AppLocalizations {
   /// **'Ripeti'**
   String get editorRedo;
 
-  /// No description provided for @editorShowPreview.
-  ///
-  /// In it, this message translates to:
-  /// **'Anteprima'**
-  String get editorShowPreview;
-
-  /// No description provided for @editorEditText.
-  ///
-  /// In it, this message translates to:
-  /// **'Modifica testo'**
-  String get editorEditText;
-
   /// No description provided for @editorFormatHeading.
   ///
   /// In it, this message translates to:
@@ -1009,6 +997,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Inserisci link'**
   String get editorInsertLink;
+
+  /// No description provided for @editorOpenLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri link'**
+  String get editorOpenLink;
 
   /// No description provided for @editorShare.
   ///

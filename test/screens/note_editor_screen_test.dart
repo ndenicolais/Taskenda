@@ -10,7 +10,6 @@
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskenda/models/note_model.dart';
@@ -114,24 +113,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('opens as text; the toggle shows the preview and back', (
+    testWidgets('shows the text formatted, without syntax or preview', (
       tester,
     ) async {
-      await open(tester, '**bold** text');
-      expect(find.byType(MarkdownBody), findsNothing);
-      expect(find.text('**bold** text'), findsOneWidget);
+      await open(tester, '**bold** text\n- [ ] task');
+      expect(find.byTooltip('Anteprima'), findsNothing);
+      final field = tester.widget<TextField>(find.byType(TextField).last);
+      expect(field.controller!.text, '**bold** text\n☐ task');
+    });
 
-      await tester.tap(find.byTooltip('Anteprima'));
+    testWidgets('the cursor on a link offers to open it', (tester) async {
+      await open(tester, 'see www.example.com now');
+      await tester.tap(find.byType(TextField).last);
       await tester.pumpAndSettle();
-      expect(find.byType(MarkdownBody), findsOneWidget);
-      // A tap on the preview no longer switches to the text.
-      await tester.tap(find.byType(MarkdownBody));
-      await tester.pumpAndSettle();
-      expect(find.byType(MarkdownBody), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Modifica testo'));
-      await tester.pumpAndSettle();
-      expect(find.byType(MarkdownBody), findsNothing);
+      final field = tester.widget<TextField>(find.byType(TextField).last);
+      field.controller!.selection = const TextSelection.collapsed(offset: 1);
+      await tester.pump();
+      expect(find.byTooltip('Apri link'), findsNothing);
+      field.controller!.selection = const TextSelection.collapsed(offset: 8);
+      await tester.pump();
+      expect(find.byTooltip('Apri link'), findsOneWidget);
     });
 
     testWidgets('the formatting bar edits the text', (tester) async {
@@ -151,20 +152,15 @@ void main() {
       expect(find.byType(NoteFormatBar), findsOneWidget);
     });
 
-    testWidgets('an empty note opens in the editable field', (tester) async {
-      await open(tester, '');
-      expect(find.byType(MarkdownBody), findsNothing);
-    });
-
-    testWidgets('ticking a box in the formatted view saves it', (tester) async {
+    testWidgets('a tap on a box ticks it and saves Markdown', (tester) async {
       await open(tester, '- [ ] one\n- [ ] two');
-      await tester.tap(find.byTooltip('Anteprima'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.check_box_outline_blank).last);
-      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).last);
+      // Where a tap on the second box lands, then the field's tap callback.
+      field.controller!.selection = const TextSelection.collapsed(offset: 6);
+      field.onTap!();
+      await tester.pump();
+      expect(field.controller!.text, '☐ one\n☑ two');
 
-      expect(find.byType(MarkdownBody), findsOneWidget);
-      expect(find.byIcon(Icons.check_box), findsOneWidget);
       Navigator.pop(tester.element(find.byType(NoteEditorScreen)));
       await tester.pumpAndSettle();
       expect(notifier.state.single.content, '- [ ] one\n- [x] two');
