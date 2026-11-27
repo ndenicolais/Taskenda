@@ -2246,6 +2246,66 @@ abstract class AppLocalizations {
   /// **'Festa'**
   String get eventTemplateParty;
 
+  /// No description provided for @eventTemplateCard.
+  ///
+  /// In it, this message translates to:
+  /// **'Card nel calendario'**
+  String get eventTemplateCard;
+
+  /// No description provided for @eventTemplateBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'Sfondo'**
+  String get eventTemplateBackground;
+
+  /// No description provided for @eventTexture.
+  ///
+  /// In it, this message translates to:
+  /// **'Texture'**
+  String get eventTexture;
+
+  /// No description provided for @eventTextureAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatica'**
+  String get eventTextureAuto;
+
+  /// No description provided for @eventTextureAutoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatica: righe se l\'evento è tutto il giorno, puntini se ha un orario.'**
+  String get eventTextureAutoHint;
+
+  /// No description provided for @eventTextureNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna'**
+  String get eventTextureNone;
+
+  /// No description provided for @eventTextureStripes.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe'**
+  String get eventTextureStripes;
+
+  /// No description provided for @eventTextureDots.
+  ///
+  /// In it, this message translates to:
+  /// **'Puntini'**
+  String get eventTextureDots;
+
+  /// No description provided for @eventTextureGrid.
+  ///
+  /// In it, this message translates to:
+  /// **'Quadretti'**
+  String get eventTextureGrid;
+
+  /// No description provided for @eventTextureWaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Onde'**
+  String get eventTextureWaves;
+
   /// No description provided for @settingsEventAlertOffset.
   ///
   /// In it, this message translates to:

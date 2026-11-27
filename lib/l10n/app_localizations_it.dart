@@ -1172,6 +1172,37 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventTemplateParty => 'Festa';
 
   @override
+  String get eventTemplateCard => 'Card nel calendario';
+
+  @override
+  String get eventTemplateBackground => 'Sfondo';
+
+  @override
+  String get eventTexture => 'Texture';
+
+  @override
+  String get eventTextureAuto => 'Automatica';
+
+  @override
+  String get eventTextureAutoHint =>
+      'Automatica: righe se l\'evento è tutto il giorno, puntini se ha un orario.';
+
+  @override
+  String get eventTextureNone => 'Nessuna';
+
+  @override
+  String get eventTextureStripes => 'Righe';
+
+  @override
+  String get eventTextureDots => 'Puntini';
+
+  @override
+  String get eventTextureGrid => 'Quadretti';
+
+  @override
+  String get eventTextureWaves => 'Onde';
+
+  @override
   String get settingsEventAlertOffset => 'Avviso degli eventi';
 
   @override

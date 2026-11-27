@@ -1169,6 +1169,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTemplateParty => 'Party';
 
   @override
+  String get eventTemplateCard => 'Calendar card';
+
+  @override
+  String get eventTemplateBackground => 'Background';
+
+  @override
+  String get eventTexture => 'Texture';
+
+  @override
+  String get eventTextureAuto => 'Automatic';
+
+  @override
+  String get eventTextureAutoHint =>
+      'Automatic: stripes when the event is all day, dots when it has a time.';
+
+  @override
+  String get eventTextureNone => 'None';
+
+  @override
+  String get eventTextureStripes => 'Stripes';
+
+  @override
+  String get eventTextureDots => 'Dots';
+
+  @override
+  String get eventTextureGrid => 'Grid';
+
+  @override
+  String get eventTextureWaves => 'Waves';
+
+  @override
   String get settingsEventAlertOffset => 'Event alert';
 
   @override

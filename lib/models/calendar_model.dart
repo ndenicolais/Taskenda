@@ -14,6 +14,7 @@ import '../theme/app_colors.dart';
 import '../utils/event_alerts.dart';
 import '../utils/italian_holidays.dart';
 import '../utils/recurrence.dart';
+import 'event_texture.dart';
 import 'sharing.dart';
 import 'task_model.dart';
 
@@ -30,6 +31,9 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
   // (see `calendarItemStyle`). A note swatch is shown as its counterpart
   // in the other theme.
   Color? color;
+  // Pattern of the card chosen by the user; null keeps the one of the kind
+  // (stripes when all-day, dots when timed).
+  EventTexture? texture;
   DateTime startTime;
   // Equal to [startTime] for a timed event with a single time (no end).
   DateTime endTime;
@@ -81,6 +85,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     this.description = '',
     this.location = '',
     this.color,
+    this.texture,
     required this.startTime,
     required this.endTime,
     this.isAllDay = false,
@@ -197,6 +202,8 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     String? location,
     Color? color,
     bool clearColor = false,
+    EventTexture? texture,
+    bool clearTexture = false,
     DateTime? startTime,
     DateTime? endTime,
     bool? isAllDay,
@@ -226,6 +233,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       description: description ?? this.description,
       location: location ?? this.location,
       color: clearColor ? null : (color ?? this.color),
+      texture: clearTexture ? null : (texture ?? this.texture),
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       isAllDay: isAllDay ?? this.isAllDay,
@@ -265,6 +273,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     description: description,
     location: location,
     color: color,
+    texture: texture,
     startTime: startTime,
     endTime: endTime,
     isAllDay: isAllDay,
@@ -295,6 +304,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     'description',
     'location',
     'color',
+    'texture',
     'startTime',
     'endTime',
     'isAllDay',
@@ -316,6 +326,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
   List<String> get optionalKeys => const [
     'location',
     'color',
+    'texture',
     'recurrenceEndDate',
     'recurrenceInterval',
     'recurrenceWeekdays',
@@ -345,6 +356,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       description: description,
       location: location,
       color: color,
+      texture: texture,
       startTime: startTime,
       endTime: endTime,
       isAllDay: isAllDay,
@@ -381,6 +393,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     'description': description,
     if (location.isNotEmpty) 'location': location,
     if (color != null) 'color': color!.toARGB32(),
+    if (texture != null) 'texture': texture!.name,
     'startTime': startTime.toIso8601String(),
     'endTime': endTime.toIso8601String(),
     'isAllDay': isAllDay,
@@ -417,6 +430,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
             json['color'] != null
                 ? AppColors.fromStored(json['color'] as int)
                 : null,
+        texture: EventTexture.fromName(json['texture']),
         startTime: DateTime.parse(json['startTime'] as String),
         endTime: DateTime.parse(json['endTime'] as String),
         isAllDay: json['isAllDay'] as bool? ?? false,

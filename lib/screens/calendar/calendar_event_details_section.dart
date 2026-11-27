@@ -21,9 +21,10 @@ import '../../widgets/style_editor/color_picker_widget.dart';
 import 'calendar_event_style.dart';
 import 'calendar_event_tile.dart';
 import 'event_alert_picker.dart';
+import 'event_texture_picker.dart';
 import 'recurrence_picker.dart';
 
-/// Date/time, location, participants, all-day, birthday, name-day, recurrence, card color
+/// Date/time, location, participants, all-day, birthday, name-day, recurrence, card color and texture
 /// and alerts (day before / same day) of an event.
 ///
 /// Edits are reported through [onChanged] with the updated event; picking
@@ -219,6 +220,26 @@ class CalendarEventDetailsSection extends StatelessWidget {
           ),
           onTap: () => _pickColor(context),
         ),
+        // Birthdays and name days have their festive card, without texture.
+        if (!event.isBirthday && !event.isNameDay)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.texture),
+            title: Text(context.l10n.eventTexture),
+            subtitle: Text(eventTextureLabel(context.l10n, event.texture)),
+            onTap: () async {
+              final picked = await showEventTexturePicker(
+                context,
+                sample: event,
+              );
+              if (picked == null) return;
+              onChanged(
+                picked.$1 == null
+                    ? event.copyWith(clearTexture: true)
+                    : event.copyWith(texture: picked.$1),
+              );
+            },
+          ),
         // A timed event alerts some minutes before its start (or not at
         // all); all-day ones on the chosen days, at the Settings time.
         if (!event.isAllDay)

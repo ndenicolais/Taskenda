@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:taskenda/models/calendar_model.dart';
 import 'package:taskenda/models/event_template.dart';
+import 'package:taskenda/models/event_texture.dart';
 import 'package:taskenda/providers/core_providers.dart';
 import 'package:taskenda/providers/settings/event_templates_provider.dart';
 import 'package:taskenda/providers/settings/preferences_backup.dart';
@@ -25,6 +26,7 @@ void main() {
         durationMinutes: 120,
         location: 'Da Mario',
         color: const Color(0xFF123456),
+        texture: EventTexture.waves,
       );
       final e = t.applyTo(timed, timedAlertMinutes: 30);
       expect(e.title, 'Cena');
@@ -32,6 +34,7 @@ void main() {
       expect(e.endTime, DateTime(2026, 5, 10, 22, 30));
       expect(e.location, 'Da Mario');
       expect(e.color, const Color(0xFF123456));
+      expect(e.texture, EventTexture.waves);
       expect(e.isAllDay, isFalse);
     });
 
@@ -64,7 +67,12 @@ void main() {
 
   test('JSON round trip skips invalid entries', () {
     final list = [
-      EventTemplate(name: 'A', emoji: '⚽', startMinutes: 600),
+      EventTemplate(
+        name: 'A',
+        emoji: '⚽',
+        startMinutes: 600,
+        texture: EventTexture.grid,
+      ),
       EventTemplate(name: 'B', isAllDay: true, location: 'Roma'),
     ];
     final raw = EventTemplate.listToJson(list);

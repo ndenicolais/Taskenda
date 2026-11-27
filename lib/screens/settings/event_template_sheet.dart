@@ -11,7 +11,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../l10n/l10n.dart';
+import '../../models/calendar_model.dart';
 import '../../models/event_template.dart';
+import '../calendar/calendar_event_style.dart';
+import '../calendar/calendar_event_tile.dart';
+import '../calendar/event_texture_picker.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/shared/app_dialogs.dart';
@@ -42,6 +46,17 @@ String eventTemplateSummary(AppLocalizations l, EventTemplate t) => [
   ],
   if (t.location.isNotEmpty) t.location,
 ].join(' · ');
+
+/// An event made from [t] today (09:00 unless it has a time), to preview
+/// its card.
+CalendarEventModel eventTemplateSample(EventTemplate t) {
+  final now = DateTime.now();
+  final start = DateTime(now.year, now.month, now.day, 9);
+  return t.applyTo(
+    CalendarEventModel(id: 'preview', startTime: start, endTime: start),
+    timedAlertMinutes: 0,
+  );
+}
 
 /// A note swatch saved in one theme, shown as its counterpart in [isDark].
 Color _shown(Color color, bool isDark) {
@@ -87,7 +102,9 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
     _emoji = TextEditingController(text: _t.emoji);
     _location = TextEditingController(text: _t.location);
     _description = TextEditingController(text: _t.description);
+    // The card preview follows the name and the place as they are typed.
     _name.addListener(() => setState(() {}));
+    _location.addListener(() => setState(() {}));
   }
 
   @override
@@ -99,17 +116,36 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
     super.dispose();
   }
 
+  /// The template with the text fields as typed.
+  EventTemplate _current() => _t.copyWith(
+    name: _name.text.trim(),
+    emoji: _emoji.text.trim(),
+    location: _location.text.trim(),
+    description: _description.text.trim(),
+  );
+
   void _save() {
-    final name = _name.text.trim();
-    if (name.isEmpty) return;
-    Navigator.pop(
-      context,
-      _t.copyWith(
-        name: name,
-        emoji: _emoji.text.trim(),
-        location: _location.text.trim(),
-        description: _description.text.trim(),
-      ),
+    if (_name.text.trim().isEmpty) return;
+    Navigator.pop(context, _current());
+  }
+
+  /// An event made from the template today, for the card preview.
+  CalendarEventModel _sample() {
+    final event = eventTemplateSample(_current());
+    return event.title.isEmpty
+        ? event.copyWith(title: context.l10n.eventTemplateNameHint)
+        : event;
+  }
+
+  Future<void> _pickTexture() async {
+    final picked = await showEventTexturePicker(context, sample: _sample());
+    if (picked == null || !mounted) return;
+    setState(
+      () =>
+          _t =
+              picked.$1 == null
+                  ? _t.copyWith(clearTexture: true)
+                  : _t.copyWith(texture: picked.$1),
     );
   }
 
@@ -175,7 +211,7 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sample = _sample();
     final durations = {..._durations, _t.durationMinutes}.toList()..sort();
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -274,26 +310,6 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
                 ),
               ),
             ],
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.palette_outlined),
-              title: Text(l10n.calendarColor),
-              subtitle:
-                  _t.color == null ? Text(l10n.calendarColorDefault) : null,
-              trailing: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color:
-                      _t.color == null
-                          ? Colors.transparent
-                          : _shown(_t.color!, isDark),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: cs.outlineVariant),
-                ),
-              ),
-              onTap: _pickColor,
-            ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _location,
@@ -314,6 +330,44 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
                 labelText: l10n.calendarDescriptionHint,
                 border: const OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.eventTemplateCard,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // The real calendar card, as the event will look in the list.
+            IgnorePointer(
+              child: CalendarEventListTile(
+                event: sample,
+                onTap: () {},
+                padding: EdgeInsets.zero,
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(l10n.eventTemplateBackground),
+              subtitle:
+                  _t.color == null ? Text(l10n.calendarColorDefault) : null,
+              trailing: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: calendarItemStyle(sample, cs).background,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: cs.outlineVariant),
+                ),
+              ),
+              onTap: _pickColor,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.texture),
+              title: Text(l10n.eventTexture),
+              subtitle: Text(eventTextureLabel(l10n, _t.texture)),
+              onTap: _pickTexture,
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(

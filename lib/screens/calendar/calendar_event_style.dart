@@ -29,8 +29,9 @@ class CalendarItemStyle {
   });
 
   /// Pattern behind plain events (not tasks, holidays, birthdays or name
-  /// days): stripes when all-day, dots when timed. Drawn on the larger
-  /// shapes only (list cards, day / week blocks).
+  /// days): the event's own [CalendarEventModel.texture], else stripes when
+  /// all-day and dots when timed; null for none. Drawn on the larger shapes
+  /// only (list cards, day / week blocks).
   final EventTexture? texture;
 
   /// Color of the [texture]: the [accent], faded so text stays readable.
@@ -86,8 +87,8 @@ final _Swatch _holidaySwatch = _category(AppColors.coral);
 /// Tasks, birthdays, name days and holidays each get their own category
 /// color. Other events get a color of the pastel palette picked from their
 /// title ([autoEventSwatchIndex]: the same title, the same color) and a
-/// [EventTexture] by kind. An event with a [CalendarEventModel.color] uses
-/// that one instead (birthdays and name days keep their icon and festive
+/// [EventTexture] by kind. An event with a [CalendarEventModel.color] or
+/// [CalendarEventModel.texture] uses that one instead (birthdays and name days keep their icon and festive
 /// gradient).
 CalendarItemStyle calendarItemStyle(
   CalendarEventModel item,
@@ -131,12 +132,14 @@ CalendarItemStyle calendarItemStyle(
       festiveEnd: _festiveEnd(AppColors.coral, isDark),
     );
   }
-  final texture = item.isAllDay ? EventTexture.stripes : EventTexture.dots;
+  final texture =
+      item.texture ??
+      (item.isAllDay ? EventTexture.stripes : EventTexture.dots);
   return _style(
     custom != null ? _customSwatch(custom) : _autoSwatch(item),
     isDark,
     null,
-    texture: texture,
+    texture: texture == EventTexture.none ? null : texture,
   );
 }
 

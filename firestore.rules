@@ -131,8 +131,8 @@ service cloud.firestore {
     match /{path=**}/calendar_events/{eventId} {
       allow read: if isCollaborator();
       allow update: if collaboratorUpdate([
-        'title', 'description', 'location', 'color', 'startTime', 'endTime',
-        'isAllDay', 'isBirthday', 'isNameDay', 'recurrence',
+        'title', 'description', 'location', 'color', 'texture', 'startTime',
+        'endTime', 'isAllDay', 'isBirthday', 'isNameDay', 'recurrence',
         'recurrenceEndDate', 'recurrenceInterval', 'recurrenceWeekdays',
         'recurrenceMonthWeek', 'recurrenceExceptions', 'updatedAt'
       ]);

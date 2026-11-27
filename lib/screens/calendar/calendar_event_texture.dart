@@ -9,17 +9,9 @@
 // GitHub: https://github.com/ndenicolais
 
 import 'package:flutter/material.dart';
+import '../../models/event_texture.dart';
 
-/// Light pattern drawn behind the content of a plain event (see
-/// `CalendarItemStyle.texture`): it tells all-day and timed events apart
-/// even when they share a color.
-enum EventTexture {
-  /// Diagonal stripes: all-day events.
-  stripes,
-
-  /// Staggered dots: timed events.
-  dots,
-}
+export '../../models/event_texture.dart';
 
 /// Paints [texture] in [color] (already faded: the pattern stays behind the
 /// text).
@@ -38,6 +30,8 @@ class EventTexturePainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     switch (texture) {
+      case EventTexture.none:
+        break;
       case EventTexture.stripes:
         const gap = 9.0;
         paint
@@ -60,6 +54,36 @@ class EventTexturePainter extends CustomPainter {
           for (var x = gap / 2 + shift; x < size.width; x += gap) {
             canvas.drawCircle(Offset(x, y), 0.9, paint);
           }
+        }
+      case EventTexture.grid:
+        const gap = 10.0;
+        paint
+          ..strokeWidth = 1
+          ..style = PaintingStyle.stroke;
+        for (var x = gap; x < size.width; x += gap) {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+        }
+        for (var y = gap; y < size.height; y += gap) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+        }
+      case EventTexture.waves:
+        const gap = 9.0, length = 16.0, height = 2.5;
+        paint
+          ..strokeWidth = 1.2
+          ..style = PaintingStyle.stroke;
+        for (var y = gap / 2; y < size.height + height; y += gap) {
+          final path = Path()..moveTo(0, y);
+          for (var x = 0.0; x < size.width; x += length) {
+            path
+              ..quadraticBezierTo(x + length / 4, y - height, x + length / 2, y)
+              ..quadraticBezierTo(
+                x + length * 3 / 4,
+                y + height,
+                x + length,
+                y,
+              );
+          }
+          canvas.drawPath(path, paint);
         }
     }
     canvas.restore();

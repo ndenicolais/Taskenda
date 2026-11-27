@@ -69,4 +69,24 @@ void main() {
     expect(birthday.texture, isNull);
     expect(birthday.isFestive, isTrue);
   });
+
+  test('a texture of its own wins; none draws nothing', () {
+    final grid = _event('Palestra')..texture = EventTexture.grid;
+    expect(calendarItemStyle(grid, scheme).texture, EventTexture.grid);
+    final plain = _event('Ferie', allDay: true)..texture = EventTexture.none;
+    expect(calendarItemStyle(plain, scheme).texture, isNull);
+  });
+
+  test('the texture is saved and read back; unknown names are automatic', () {
+    final e = _event('Palestra')..texture = EventTexture.waves;
+    final json = e.toJson();
+    expect(json['texture'], 'waves');
+    expect(CalendarEventModel.fromJson(json).texture, EventTexture.waves);
+    expect(_event('A').toJson().containsKey('texture'), isFalse);
+    expect(
+      CalendarEventModel.fromJson({...json, 'texture': 'zigzag'}).texture,
+      isNull,
+    );
+    expect(CalendarEventModel.sharedKeys, contains('texture'));
+  });
 }

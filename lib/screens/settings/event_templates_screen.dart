@@ -16,6 +16,7 @@ import '../../providers/settings/event_templates_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/shared/app_dialogs.dart';
 import '../../widgets/shared/empty_state.dart';
+import '../calendar/calendar_event_style.dart';
 import 'event_template_sheet.dart';
 
 /// Settings › Calendar › Event templates: add, edit, delete and reorder
@@ -100,12 +101,7 @@ class EventTemplatesScreen extends ConsumerWidget {
                   final t = templates[i];
                   return ListTile(
                     key: ValueKey(t.id),
-                    leading: CircleAvatar(
-                      backgroundColor: t.color,
-                      child: Text(
-                        t.emoji.isEmpty ? t.name.characters.first : t.emoji,
-                      ),
-                    ),
+                    leading: _CardSwatch(template: t),
                     title: Text(
                       t.name,
                       maxLines: 1,
@@ -137,6 +133,51 @@ class EventTemplatesScreen extends ConsumerWidget {
                   );
                 },
               ),
+    );
+  }
+}
+
+/// The template's card background and texture, with its emoji (or the
+/// initial of its name) on top.
+class _CardSwatch extends StatelessWidget {
+  const _CardSwatch({required this.template});
+
+  final EventTemplate template;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = calendarItemStyle(
+      eventTemplateSample(template),
+      theme.colorScheme,
+    );
+    final isDark = theme.brightness == Brightness.dark;
+    final t = template;
+    return SizedBox.square(
+      dimension: 40,
+      child: Material(
+        color: style.background,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          decoration: BoxDecoration(border: style.sideBar(3)),
+          child: CustomPaint(
+            painter:
+                style.texture == null
+                    ? null
+                    : EventTexturePainter(
+                      texture: style.texture!,
+                      color: style.textureColor(isDark),
+                    ),
+            child: Center(
+              child: Text(
+                t.emoji.isEmpty ? t.name.characters.first : t.emoji,
+                style: TextStyle(color: style.foreground, fontSize: 18),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
