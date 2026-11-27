@@ -11,9 +11,11 @@
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/backup_service.dart' show BackupFrequency;
+import '../../models/event_template.dart';
 import '../../utils/event_alerts.dart' show noEventAlert;
 import '../calendar_provider.dart';
 import 'backup_provider.dart';
+import 'event_templates_provider.dart';
 import 'locale_provider.dart';
 import 'theme_provider.dart';
 import 'ui_provider.dart';
@@ -96,6 +98,16 @@ class PreferencesBackup {
     'calendarShowTasks': _boolSetting(calendarShowTasksProvider),
     'calendarShowHolidays': _boolSetting(calendarShowHolidaysProvider),
     'calendarShowObservances': _boolSetting(calendarShowObservancesProvider),
+    // A JSON string, not a list: synced values are compared with `==`.
+    'eventTemplates': _BackedUpSetting(
+      eventTemplatesProvider,
+      (v) => EventTemplate.listToJson(v as List<EventTemplate>),
+      (ref, value) {
+        if (value is String) {
+          ref.read(eventTemplatesProvider.notifier).restoreJson(value);
+        }
+      },
+    ),
     // The alerts scheduled on the device are rebuilt by the data restore
     // that follows (or by the reminders resync after a sign-in).
     'defaultAlertMinutes': _minutesSetting(

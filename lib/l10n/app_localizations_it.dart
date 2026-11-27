@@ -1083,6 +1083,95 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get eventTemplatesTitle => 'Template eventi';
+
+  @override
+  String get eventTemplatesSubtitle =>
+      'Eventi pronti da usare nel calendario: partita, pranzo, cena…';
+
+  @override
+  String get eventTemplatesEmpty => 'Nessun template. Tocca + per crearne uno.';
+
+  @override
+  String get eventTemplatesAdd => 'Nuovo template';
+
+  @override
+  String get eventTemplatesEdit => 'Modifica template';
+
+  @override
+  String get eventTemplatesDeleted => 'Template eliminato';
+
+  @override
+  String get eventTemplatesReset => 'Ripristina predefiniti';
+
+  @override
+  String get eventTemplatesResetConfirm =>
+      'I template tornano a quelli predefiniti: quelli creati o modificati andranno persi.';
+
+  @override
+  String get eventTemplateName => 'Nome';
+
+  @override
+  String get eventTemplateNameHint => 'Es. Cena';
+
+  @override
+  String get eventTemplateEmoji => 'Emoji';
+
+  @override
+  String get eventTemplateStartTime => 'Ora di inizio';
+
+  @override
+  String get eventTemplateStartTimeNone => 'Quella scelta nel calendario';
+
+  @override
+  String get eventTemplateStartTimeClear => 'Rimuovi ora di inizio';
+
+  @override
+  String get eventTemplateDuration => 'Durata';
+
+  @override
+  String get eventTemplateDurationNone => 'Nessuna fine';
+
+  @override
+  String eventTemplateDurationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String eventTemplateDurationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ore',
+      one: '1 ora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventTemplateDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get eventTemplateLocation => 'Luogo';
+
+  @override
+  String get eventTemplateMatch => 'Partita';
+
+  @override
+  String get eventTemplateLunch => 'Pranzo';
+
+  @override
+  String get eventTemplateDinner => 'Cena';
+
+  @override
+  String get eventTemplateMeeting => 'Riunione';
+
+  @override
+  String get eventTemplateParty => 'Festa';
+
+  @override
   String get settingsEventAlertOffset => 'Avviso degli eventi';
 
   @override

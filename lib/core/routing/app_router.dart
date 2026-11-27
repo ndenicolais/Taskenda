@@ -26,6 +26,7 @@ import '../../screens/note_editor/note_editor_screen.dart';
 import '../../screens/onboarding_screen.dart';
 import '../../screens/privacy_policy_screen.dart';
 import '../../screens/settings/backup_data_screen.dart';
+import '../../screens/settings/event_templates_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/shared_screen.dart';
 import '../../screens/statistics/statistics_screen.dart';
@@ -57,6 +58,7 @@ abstract final class AppRoutes {
   static const label = '/label';
   static const export = '/export';
   static const backupData = '/backup-data';
+  static const eventTemplates = '/event-templates';
   static const info = '/info';
   static const onboarding = '/onboarding';
   static const privacyPolicy = '/privacy-policy';
@@ -184,6 +186,7 @@ abstract final class AppRouter {
       AppRoutes.statistics => (_) => const StatisticsScreen(),
       AppRoutes.export => (_) => const ExportScreen(),
       AppRoutes.backupData => (_) => const BackupDataScreen(),
+      AppRoutes.eventTemplates => (_) => const EventTemplatesScreen(),
       AppRoutes.info => (_) => const InfoScreen(),
       AppRoutes.onboarding => (_) => const OnboardingScreen(replay: true),
       AppRoutes.privacyPolicy => (_) => const PrivacyPolicyScreen(),
@@ -426,6 +429,9 @@ abstract final class AppNav {
 
   static Future<void> openBackupData(BuildContext context) =>
       Navigator.pushNamed(context, AppRoutes.backupData);
+
+  static Future<void> openEventTemplates(BuildContext context) =>
+      Navigator.pushNamed(context, AppRoutes.eventTemplates);
 
   static Future<void> openInfo(BuildContext context) =>
       Navigator.pushNamed(context, AppRoutes.info);

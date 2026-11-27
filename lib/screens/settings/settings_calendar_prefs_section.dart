@@ -9,10 +9,13 @@
 // GitHub: https://github.com/ndenicolais
 
 import 'package:flutter/material.dart';
+import '../../core/routing/app_router.dart';
 import '../../l10n/l10n.dart';
+import '../../widgets/shared/action_tile.dart';
 import '../../widgets/shared/section_header.dart';
 
-/// "Calendar" preferences section: national holidays and observances.
+/// "Calendar" preferences section: national holidays and observances, and
+/// the entry to the event templates.
 class SettingsCalendarPrefsSection extends StatelessWidget {
   const SettingsCalendarPrefsSection({
     super.key,
@@ -44,6 +47,12 @@ class SettingsCalendarPrefsSection extends StatelessWidget {
           subtitle: Text(context.l10n.settingsShowObservancesSubtitle),
           value: showObservances,
           onChanged: (_) => onToggleObservances(),
+        ),
+        ActionTile(
+          icon: Icons.dashboard_customize_outlined,
+          title: context.l10n.eventTemplatesTitle,
+          subtitle: context.l10n.eventTemplatesSubtitle,
+          onTap: () => AppNav.openEventTemplates(context),
         ),
       ],
     );

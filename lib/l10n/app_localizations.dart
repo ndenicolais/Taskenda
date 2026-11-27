@@ -2096,6 +2096,156 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 giorno prima} other{{count} giorni prima}}'**
   String eventAlertDaysBefore(int count);
 
+  /// No description provided for @eventTemplatesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Template eventi'**
+  String get eventTemplatesTitle;
+
+  /// No description provided for @eventTemplatesSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eventi pronti da usare nel calendario: partita, pranzo, cena…'**
+  String get eventTemplatesSubtitle;
+
+  /// No description provided for @eventTemplatesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun template. Tocca + per crearne uno.'**
+  String get eventTemplatesEmpty;
+
+  /// No description provided for @eventTemplatesAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo template'**
+  String get eventTemplatesAdd;
+
+  /// No description provided for @eventTemplatesEdit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica template'**
+  String get eventTemplatesEdit;
+
+  /// No description provided for @eventTemplatesDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Template eliminato'**
+  String get eventTemplatesDeleted;
+
+  /// No description provided for @eventTemplatesReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina predefiniti'**
+  String get eventTemplatesReset;
+
+  /// No description provided for @eventTemplatesResetConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'I template tornano a quelli predefiniti: quelli creati o modificati andranno persi.'**
+  String get eventTemplatesResetConfirm;
+
+  /// No description provided for @eventTemplateName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get eventTemplateName;
+
+  /// No description provided for @eventTemplateNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Cena'**
+  String get eventTemplateNameHint;
+
+  /// No description provided for @eventTemplateEmoji.
+  ///
+  /// In it, this message translates to:
+  /// **'Emoji'**
+  String get eventTemplateEmoji;
+
+  /// No description provided for @eventTemplateStartTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora di inizio'**
+  String get eventTemplateStartTime;
+
+  /// No description provided for @eventTemplateStartTimeNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Quella scelta nel calendario'**
+  String get eventTemplateStartTimeNone;
+
+  /// No description provided for @eventTemplateStartTimeClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi ora di inizio'**
+  String get eventTemplateStartTimeClear;
+
+  /// No description provided for @eventTemplateDuration.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata'**
+  String get eventTemplateDuration;
+
+  /// No description provided for @eventTemplateDurationNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna fine'**
+  String get eventTemplateDurationNone;
+
+  /// No description provided for @eventTemplateDurationMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} min'**
+  String eventTemplateDurationMinutes(int count);
+
+  /// No description provided for @eventTemplateDurationHours.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 ora} other{{count} ore}}'**
+  String eventTemplateDurationHours(int count);
+
+  /// No description provided for @eventTemplateDurationHoursMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String eventTemplateDurationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @eventTemplateLocation.
+  ///
+  /// In it, this message translates to:
+  /// **'Luogo'**
+  String get eventTemplateLocation;
+
+  /// No description provided for @eventTemplateMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Partita'**
+  String get eventTemplateMatch;
+
+  /// No description provided for @eventTemplateLunch.
+  ///
+  /// In it, this message translates to:
+  /// **'Pranzo'**
+  String get eventTemplateLunch;
+
+  /// No description provided for @eventTemplateDinner.
+  ///
+  /// In it, this message translates to:
+  /// **'Cena'**
+  String get eventTemplateDinner;
+
+  /// No description provided for @eventTemplateMeeting.
+  ///
+  /// In it, this message translates to:
+  /// **'Riunione'**
+  String get eventTemplateMeeting;
+
+  /// No description provided for @eventTemplateParty.
+  ///
+  /// In it, this message translates to:
+  /// **'Festa'**
+  String get eventTemplateParty;
+
   /// No description provided for @settingsEventAlertOffset.
   ///
   /// In it, this message translates to:

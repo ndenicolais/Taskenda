@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../models/calendar_model.dart';
+import '../../models/event_template.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calendar_provider.dart';
 import '../../providers/settings/ui_provider.dart';
@@ -34,6 +35,7 @@ import 'calendar_event_editor_bars.dart';
 import 'calendar_location_field.dart';
 import 'calendar_new_entry.dart';
 import 'calendar_participants_tile.dart';
+import 'event_template_chips.dart';
 
 class CalendarEventEditorScreen extends ConsumerStatefulWidget {
   const CalendarEventEditorScreen({
@@ -341,6 +343,18 @@ class _CalendarEventEditorScreenState
     setState(() => _event = _event.copyWith(endTime: end));
   }
 
+  /// Fills this new event from [template], on the day it is on.
+  void _applyTemplate(EventTemplate template) {
+    final applied = template.applyTo(
+      _edited(),
+      timedAlertMinutes: ref.read(eventAlertOffsetProvider),
+    );
+    _titleController.text = applied.title;
+    _locationController.text = applied.location;
+    _descriptionController.text = applied.description;
+    setState(() => _event = applied);
+  }
+
   void _clearEndTime() {
     setState(() => _event = _event.copyWith(endTime: _event.startTime));
   }
@@ -451,6 +465,11 @@ class _CalendarEventEditorScreenState
                   selected: CalendarEntryType.event,
                   onChanged: (_) => _switchToTask(),
                 ),
+              ),
+            if (_isNew)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: EventTemplateChips(onPicked: _applyTemplate),
               ),
             CalendarEventDetailsSection(
               event: _event,
