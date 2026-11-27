@@ -39,9 +39,9 @@ int compareSharedTasks(TaskModel a, TaskModel b) {
   return da.compareTo(db);
 }
 
-/// Events by start (earliest first).
+/// Events by start, most recent date first.
 int compareSharedEvents(CalendarEventModel a, CalendarEventModel b) =>
-    a.startTime.compareTo(b.startTime);
+    b.startTime.compareTo(a.startTime);
 
 /// Notes by last change (most recent first).
 int compareSharedNotes(NoteModel a, NoteModel b) =>

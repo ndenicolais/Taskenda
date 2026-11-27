@@ -8,14 +8,14 @@ import 'package:taskenda/models/task_model.dart';
 import 'package:taskenda/providers/shared_lists_provider.dart';
 
 void main() {
-  test('events by start, earliest first', () {
+  test('events by start, most recent first', () {
     CalendarEventModel at(int day) => CalendarEventModel(
       title: '$day',
       startTime: DateTime(2026, 1, day),
       endTime: DateTime(2026, 1, day),
     );
     final sorted = [at(9), at(2), at(5)]..sort(compareSharedEvents);
-    expect(sorted.map((e) => e.title), ['2', '5', '9']);
+    expect(sorted.map((e) => e.title), ['9', '5', '2']);
   });
 
   test('tasks by due date, undated last by creation', () {

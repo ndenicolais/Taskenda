@@ -381,7 +381,7 @@ The list of active notes and the note editor.
 
 ### 5.5 Labels, archive, shared and trash
 
-**Shared** (`shared_screen.dart`, route `AppRoutes.shared`, drawer and rail): events, tasks and notes tabs (in this order) with the items shared with the user and those they share together, ordered by date (`sharedEventsProvider`, `sharedTasksProvider`, `sharedNotesProvider` in `providers/shared_lists_provider.dart`, sorted with `compareSharedEvents` — start, earliest first —, `compareSharedTasks` — due date, earliest first, undated last by creation — and `compareSharedNotes` — last change, most recent first). Events and tasks show their date (with the time when they have one), whether they are shared with or by the user, and who else is on them, and open their details. Test: `test/providers/shared_lists_test.dart`.
+**Shared** (`shared_screen.dart`, route `AppRoutes.shared`, drawer and rail): events, tasks and notes tabs (in this order) with the items shared with the user and those they share together, ordered by date (`sharedEventsProvider`, `sharedTasksProvider`, `sharedNotesProvider` in `providers/shared_lists_provider.dart`, sorted with `compareSharedEvents` — start, most recent date first —, `compareSharedTasks` — due date, earliest first, undated last by creation — and `compareSharedNotes` — last change, most recent first). Events and tasks show their date (with the time when they have one), whether they are shared with or by the user, and who else is on them, and open their details. Test: `test/providers/shared_lists_test.dart`.
 
 **Path:** `lib/screens/labels_screen.dart`, `label_notes_screen.dart`, `archive_screen.dart`, `trash_screen.dart`
 
