@@ -19,22 +19,54 @@ import 'notes_provider.dart';
 import 'tasks_provider.dart';
 
 /// The shared items not in the trash (archived ones included), for the
-/// Shared section: first those shared with the user, then those they share.
-List<T> _shared<T extends Shareable<T>>(List<T> items, String uid) => [
+/// Shared section: those shared with the user and those they share, in the
+/// order of [compare].
+List<T> _shared<T extends Shareable<T>>(
+  List<T> items,
+  String uid,
+  int Function(T a, T b) compare,
+) => [
   for (final i in items)
-    if (i.deletedAt == null && i.isForeignTo(uid)) i,
-  for (final i in items)
-    if (i.deletedAt == null && i.isShared && !i.isForeignTo(uid)) i,
-];
+    if (i.deletedAt == null && (i.isForeignTo(uid) || i.isShared)) i,
+]..sort(compare);
+
+/// Undated tasks after the dated ones, each group by date (oldest first).
+int compareSharedTasks(TaskModel a, TaskModel b) {
+  final da = a.dueDate, db = b.dueDate;
+  if (da == null && db == null) return a.createdAt.compareTo(b.createdAt);
+  if (da == null) return 1;
+  if (db == null) return -1;
+  return da.compareTo(db);
+}
+
+/// Events by start (earliest first).
+int compareSharedEvents(CalendarEventModel a, CalendarEventModel b) =>
+    a.startTime.compareTo(b.startTime);
+
+/// Notes by last change (most recent first).
+int compareSharedNotes(NoteModel a, NoteModel b) =>
+    b.updatedAt.compareTo(a.updatedAt);
 
 final sharedNotesProvider = Provider<List<NoteModel>>((ref) {
-  return _shared(ref.watch(notesProvider), ref.watch(currentUidProvider));
+  return _shared(
+    ref.watch(notesProvider),
+    ref.watch(currentUidProvider),
+    compareSharedNotes,
+  );
 });
 
 final sharedTasksProvider = Provider<List<TaskModel>>((ref) {
-  return _shared(ref.watch(tasksProvider), ref.watch(currentUidProvider));
+  return _shared(
+    ref.watch(tasksProvider),
+    ref.watch(currentUidProvider),
+    compareSharedTasks,
+  );
 });
 
 final sharedEventsProvider = Provider<List<CalendarEventModel>>((ref) {
-  return _shared(ref.watch(calendarProvider), ref.watch(currentUidProvider));
+  return _shared(
+    ref.watch(calendarProvider),
+    ref.watch(currentUidProvider),
+    compareSharedEvents,
+  );
 });

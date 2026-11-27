@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../core/routing/app_router.dart';
 import '../l10n/l10n.dart';
 import '../models/sharing.dart';
@@ -20,8 +21,8 @@ import '../widgets/note_card.dart';
 import '../widgets/shared/empty_state.dart';
 import '../widgets/shared/item_card.dart';
 
-/// Everything shared with the user or by them, in notes, tasks and events
-/// tabs: those shared with them first.
+/// Everything shared with the user or by them, in events, tasks and notes
+/// tabs, each ordered by date (see `shared_lists_provider.dart`).
 class SharedScreen extends ConsumerWidget {
   const SharedScreen({super.key});
 
@@ -41,28 +42,41 @@ class SharedScreen extends ConsumerWidget {
           children: [
             TabBar(
               tabs: [
-                Tab(text: l10n.commonTabNotes),
-                Tab(text: l10n.commonTabTasks),
                 Tab(text: l10n.commonTabEvents),
+                Tab(text: l10n.commonTabTasks),
+                Tab(text: l10n.commonTabNotes),
               ],
             ),
             Expanded(
               child: TabBarView(
                 children: [
+                  _SharedList(
+                    items: events,
+                    dateOf: (i) {
+                      final e = events[i];
+                      return e.isAllDay
+                          ? DateFormat.yMMMd().format(e.startTime)
+                          : DateFormat.yMMMd().add_Hm().format(e.startTime);
+                    },
+                    onTap: (i) => AppNav.viewEvent(context, events[i]),
+                  ),
+                  _SharedList(
+                    items: tasks,
+                    dateOf: (i) {
+                      final t = tasks[i];
+                      if (t.dueDate == null) return null;
+                      return t.hasDueTime
+                          ? DateFormat.yMMMd().add_Hm().format(t.dueDate!)
+                          : DateFormat.yMMMd().format(t.dueDate!);
+                    },
+                    onTap: (i) => AppNav.viewTask(context, tasks[i]),
+                  ),
                   notes.isEmpty
                       ? const _Empty()
                       : ItemCardList(
                         itemCount: notes.length,
                         itemBuilder: (_, i) => NoteCard(note: notes[i]),
                       ),
-                  _SharedList(
-                    items: tasks,
-                    onTap: (i) => AppNav.viewTask(context, tasks[i]),
-                  ),
-                  _SharedList(
-                    items: events,
-                    onTap: (i) => AppNav.viewEvent(context, events[i]),
-                  ),
                 ],
               ),
             ),
@@ -84,11 +98,18 @@ class _Empty extends StatelessWidget {
   );
 }
 
-/// Tasks or events: title and who shares them.
+/// Tasks or events: title, date and who shares them.
 class _SharedList extends ConsumerWidget {
-  const _SharedList({required this.items, required this.onTap});
+  const _SharedList({
+    required this.items,
+    required this.dateOf,
+    required this.onTap,
+  });
 
   final List<Shareable<dynamic>> items;
+
+  /// The formatted date of the item at that index, if it has one.
+  final String? Function(int index) dateOf;
   final void Function(int index) onTap;
 
   @override
@@ -102,6 +123,7 @@ class _SharedList extends ConsumerWidget {
         final item = items[i];
         final foreign = item.isForeignTo(uid);
         final names = item.membersExcept(uid).map((m) => m.label).join(', ');
+        final date = dateOf(i);
         return ItemCard(
           leading: Icon(
             foreign ? Icons.people_outline : Icons.person_add_alt_1_outlined,
@@ -112,7 +134,12 @@ class _SharedList extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Text(
-            foreign ? l10n.sharedWithMeSection : l10n.sharedByMeSection,
+            [
+              if (date != null) date,
+              foreign ? l10n.sharedWithMeSection : l10n.sharedByMeSection,
+            ].join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           trailing:
               names.isEmpty
