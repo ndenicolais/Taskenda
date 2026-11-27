@@ -54,6 +54,13 @@ class CryptoLocked extends CryptoState {
   final UserKeyBundle bundle;
 }
 
+/// The account has no keys and the user chose to go on without encryption
+/// (no passkey could be created): documents stay in clear until they turn
+/// it on from the settings ([CryptoNotifier.setup]).
+class CryptoSkipped extends CryptoState {
+  const CryptoSkipped();
+}
+
 /// The keys are unlocked. [pendingRecoveryKey] is a new recovery key (as
 /// text) still to be shown to the user; [offerRecoveryKey] (right after
 /// setup) proposes to create one.
@@ -91,11 +98,10 @@ class CryptoOfflineException implements Exception {
 // ─── Providers ────────────────────────────────────────────────────────────────
 
 /// Whether this build has end-to-end encryption: `--dart-define=E2EE=true`.
-/// Off by default until "Skip" lets who can't create a passkey use the
-/// app without it (guides/E2EE_PLAN.md): an app without it keeps working
-/// like before
-/// (documents in clear, no unlock screen), compatible with the devices
-/// still on the previous version.
+/// Off by default until the release of encryption (guides/E2EE_PLAN.md):
+/// an app without it keeps working like before (documents in clear, no
+/// unlock screen), compatible with the devices still on the previous
+/// version.
 const e2eeBuildFlag = bool.fromEnvironment('E2EE');
 
 /// [e2eeBuildFlag], overridden by the tests.
@@ -127,15 +133,19 @@ final unlockedKeysProvider = Provider<UnlockedKeys?>((ref) {
 
 /// How the data notifiers encrypt and decrypt their documents; null while
 /// the keys are locked or nobody is signed in, and the notifiers don't load
-/// anything meanwhile. Tests override it with a cipher that keeps the
-/// documents in clear.
+/// anything meanwhile. In clear for who skipped encryption. Tests override
+/// it with a cipher that keeps the documents in clear.
 final itemCipherProvider = Provider<ItemCipher?>((ref) {
   final uid = ref.watch(currentUidProvider);
   if (!ref.watch(e2eeEnabledProvider)) {
     return uid.isEmpty ? null : const ClearItemCipher();
   }
+  if (uid.isEmpty) return null;
+  if (ref.watch(cryptoProvider) is CryptoSkipped) {
+    return const ClearItemCipher();
+  }
   final keys = ref.watch(unlockedKeysProvider);
-  if (uid.isEmpty || keys == null) return null;
+  if (keys == null) return null;
   return EncryptingItemCipher(
     uid: uid,
     keys: keys,
@@ -202,9 +212,15 @@ const encryptedCollections = [
 /// - `public_keys/{uid}`: their public key, readable by every signed-in
 ///   user so items can be shared with them;
 /// - the unlocked keys in [DeviceKeyStorage], so this device doesn't ask
-///   for the passkey again until sign-out.
+///   for the passkey again until sign-out;
+/// - `users/{uid}/crypto/skipped`: the user chose to go on without
+///   encryption, for the whole account.
 class CryptoNotifier extends Notifier<CryptoState> {
   String _uid = '';
+
+  /// While [CryptoSkipped]: watches for keys created on another device,
+  /// after which nothing in clear can be written any more.
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _keysWatch;
 
   FirebaseFirestore get _db => ref.read(firestoreProvider);
   UserKeyManager get _manager => ref.read(userKeyManagerProvider);
@@ -217,8 +233,12 @@ class CryptoNotifier extends Notifier<CryptoState> {
   DocumentReference<Map<String, dynamic>> _publicKeyDoc(String uid) =>
       _db.collection('public_keys').doc(uid);
 
+  DocumentReference<Map<String, dynamic>> _skippedDoc(String uid) =>
+      _db.collection('users').doc(uid).collection('crypto').doc('skipped');
+
   @override
   CryptoState build() {
+    ref.onDispose(_stopWatchingKeys);
     // Without end-to-end encryption no keys are looked up.
     if (!ref.watch(e2eeEnabledProvider)) return const CryptoSignedOut();
     final uid = ref.watch(currentUidProvider);
@@ -230,7 +250,28 @@ class CryptoNotifier extends Notifier<CryptoState> {
 
   /// Sets [next] unless the user changed meanwhile.
   void _set(String uid, CryptoState next) {
-    if (uid == _uid) state = next;
+    if (uid != _uid) return;
+    state = next;
+    if (next is CryptoSkipped) {
+      _watchKeys(uid);
+    } else {
+      _stopWatchingKeys();
+    }
+  }
+
+  void _watchKeys(String uid) {
+    if (_keysWatch != null) return;
+    _keysWatch = _bundleDoc(uid).snapshots().listen((snap) {
+      final data = snap.data();
+      if (data != null && state is CryptoSkipped) {
+        _set(uid, CryptoLocked(UserKeyBundle.fromJson(data)));
+      }
+    }, onError: (Object _) {});
+  }
+
+  void _stopWatchingKeys() {
+    _keysWatch?.cancel();
+    _keysWatch = null;
   }
 
   Future<void> _load(String uid) async {
@@ -249,8 +290,20 @@ class CryptoNotifier extends Notifier<CryptoState> {
       final bundle = await _fetchBundle(uid);
       _set(
         uid,
-        bundle == null ? const CryptoNeedsSetup() : CryptoLocked(bundle),
+        bundle != null
+            ? CryptoLocked(bundle)
+            : await _hasSkipped(uid)
+            ? const CryptoSkipped()
+            : const CryptoNeedsSetup(),
       );
+    } on CryptoOfflineException catch (e) {
+      // Offline, no keys in the cache: who skipped goes on in clear (keys
+      // created meanwhile on another device show up through _watchKeys).
+      var skipped = false;
+      try {
+        skipped = await _hasSkipped(uid);
+      } catch (_) {}
+      _set(uid, skipped ? const CryptoSkipped() : CryptoLoadFailed(e));
     } catch (e) {
       if (kDebugMode) debugPrint('Encryption keys not loaded: $e');
       _set(uid, CryptoLoadFailed(e));
@@ -268,6 +321,10 @@ class CryptoNotifier extends Notifier<CryptoState> {
     }
     return UserKeyBundle.fromJson(data);
   }
+
+  /// Whether the account chose to go on without encryption.
+  Future<bool> _hasSkipped(String uid) async =>
+      (await _skippedDoc(uid).get()).exists;
 
   /// The keys saved on this device may be stale (encryption reset from
   /// another device): if the account's public key is not theirs any more,
@@ -309,7 +366,9 @@ class CryptoNotifier extends Notifier<CryptoState> {
     );
   }
 
-  /// Creates the account's keys, protected by a new passkey. Needs a
+  /// Creates the account's keys, protected by a new passkey: at the first
+  /// sign-in, or from the settings for who skipped encryption (their
+  /// documents in clear are then encrypted by the data notifiers). Needs a
   /// connection: the server is asked first whether keys exist (so no
   /// passkey is created for nothing offline), then a transaction makes sure
   /// no other device created them meanwhile (if one did, the state becomes
@@ -325,13 +384,18 @@ class CryptoNotifier extends Notifier<CryptoState> {
       _set(uid, CryptoLocked(UserKeyBundle.fromJson(data)));
       return;
     }
-    final prfSalt = _manager.newPrfSalt();
-    final passkey = await _createPasskey(uid, prfSalt);
-    final created = await _manager.create(
-      uid,
-      prfSalt: prfSalt,
-      passkey: passkey,
-    );
+    // The keys about to be written are this device's own, not a change made
+    // elsewhere: stop watching for them while skipped.
+    _stopWatchingKeys();
+    final ({UserKeyBundle bundle, UnlockedKeys keys}) created;
+    try {
+      final prfSalt = _manager.newPrfSalt();
+      final passkey = await _createPasskey(uid, prfSalt);
+      created = await _manager.create(uid, prfSalt: prfSalt, passkey: passkey);
+    } catch (_) {
+      if (state is CryptoSkipped) _watchKeys(uid);
+      rethrow;
+    }
     final existing = await _db.runTransaction<Map<String, dynamic>?>((
       tx,
     ) async {
@@ -343,6 +407,7 @@ class CryptoNotifier extends Notifier<CryptoState> {
         'updatedAt': FieldValue.serverTimestamp(),
       });
       tx.set(_publicKeyDoc(uid), _publicKeyData(created.keys.publicKey));
+      tx.delete(_skippedDoc(uid));
       return null;
     });
     if (existing != null) {
@@ -351,6 +416,22 @@ class CryptoNotifier extends Notifier<CryptoState> {
     }
     await _remember(uid, created.keys, persistent: remember);
     _set(uid, CryptoUnlocked(created.keys, offerRecoveryKey: true));
+  }
+
+  /// When no passkey can be created: the account goes on without
+  /// encryption, on every device, until it is turned on from the settings.
+  /// Needs a connection, to make sure the account has no keys.
+  Future<void> skip() async {
+    final uid = _uid;
+    final current = await _bundleDoc(
+      uid,
+    ).get(const GetOptions(source: Source.server));
+    if (current.data() case final data?) {
+      _set(uid, CryptoLocked(UserKeyBundle.fromJson(data)));
+      return;
+    }
+    await _skippedDoc(uid).set({'skippedAt': FieldValue.serverTimestamp()});
+    _set(uid, const CryptoSkipped());
   }
 
   /// Asks for one of [bundle]'s passkeys and opens the keys with it.

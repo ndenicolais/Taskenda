@@ -179,6 +179,14 @@ class RememberBrowserTile extends StatelessWidget {
   }
 }
 
+/// Whether [error] means this device can't create a passkey (cancelled, no
+/// screen lock or provider, no PRF, failed), so encryption may be skipped.
+/// Connection errors don't count: they are worth a retry.
+bool isPasskeyCreationError(Object error) =>
+    error is PasskeyCancelledException ||
+    error is PasskeyUnavailableException ||
+    error is PasskeyFailedException;
+
 /// The message for an error thrown by [CryptoNotifier]; [wrongKey] is the
 /// one for a [CryptoException] (wrong recovery key).
 String cryptoErrorMessage(

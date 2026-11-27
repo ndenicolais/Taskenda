@@ -15,11 +15,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/crypto_provider.dart';
 import '../../theme/app_spacing.dart';
+import '../../widgets/shared/app_dialogs.dart';
 import 'crypto_widgets.dart';
 
 /// First sign-in of an account without keys: the user creates the passkey
 /// that protects them. Creating a recovery key is proposed next (see
-/// `RecoveryKeyOfferScreen`).
+/// `RecoveryKeyOfferScreen`). Only once the passkey couldn't be created
+/// (cancelled, no screen lock, no PRF, failed) "Skip" appears: the account
+/// goes on without encryption.
 class CryptoSetupScreen extends ConsumerStatefulWidget {
   const CryptoSetupScreen({super.key});
 
@@ -30,9 +33,10 @@ class CryptoSetupScreen extends ConsumerStatefulWidget {
 class _CryptoSetupScreenState extends ConsumerState<CryptoSetupScreen> {
   bool _remember = false;
   bool _busy = false;
+  bool _canSkip = false;
   String? _error;
 
-  Future<void> _submit() async {
+  Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     final l10n = context.l10n;
     setState(() {
@@ -40,14 +44,30 @@ class _CryptoSetupScreenState extends ConsumerState<CryptoSetupScreen> {
       _error = null;
     });
     try {
-      await ref.read(cryptoProvider.notifier).setup(remember: _remember);
+      await action();
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
+        _canSkip |= isPasskeyCreationError(e);
         _error = cryptoErrorMessage(l10n, e, wrongKey: l10n.commonGenericError);
       });
     }
+  }
+
+  Future<void> _submit() =>
+      _run(() => ref.read(cryptoProvider.notifier).setup(remember: _remember));
+
+  Future<void> _skip() async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.cryptoSkipTitle,
+      message: l10n.cryptoSkipBody,
+      confirmLabel: l10n.cryptoSkipConfirm,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(() => ref.read(cryptoProvider.notifier).skip());
   }
 
   @override
@@ -71,6 +91,13 @@ class _CryptoSetupScreenState extends ConsumerState<CryptoSetupScreen> {
           onPressed: _submit,
           busy: _busy,
         ),
+        if (_canSkip) ...[
+          const SizedBox(height: AppSpacing.sm),
+          TextButton(
+            onPressed: _busy ? null : _skip,
+            child: Text(l10n.cryptoSkip),
+          ),
+        ],
       ],
     );
   }

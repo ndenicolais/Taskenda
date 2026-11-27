@@ -21,7 +21,8 @@ import '../crypto/recovery_key_screen.dart';
 
 /// "Sicurezza" section: create or replace the recovery code, confirmed with
 /// the passkey. Resetting encryption is only on the unlock screen, for who
-/// lost both the passkey and the recovery code.
+/// lost both the passkey and the recovery code. For who skipped encryption:
+/// "Turn on encryption" instead.
 class SettingsSecuritySection extends ConsumerStatefulWidget {
   const SettingsSecuritySection({super.key});
 
@@ -34,17 +35,32 @@ class _SettingsSecuritySectionState
     extends ConsumerState<SettingsSecuritySection> {
   bool _busy = false;
 
-  Future<void> _newRecoveryKey() async {
+  Future<void> _newRecoveryKey() => _run(() async {
+    final recoveryKey =
+        await ref.read(cryptoProvider.notifier).regenerateRecoveryKey();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await showRecoveryKeyDialog(context, recoveryKey);
+  });
+
+  /// Creates the passkey and the keys; the data notifiers then encrypt the
+  /// documents in clear. Back to the home, where `CryptoGate` proposes the
+  /// recovery code as after the first setup.
+  Future<void> _enableEncryption() => _run(() async {
+    final navigator = Navigator.of(context);
+    await ref.read(cryptoProvider.notifier).setup();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    navigator.popUntil((route) => route.isFirst);
+  });
+
+  Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      final recoveryKey =
-          await ref.read(cryptoProvider.notifier).regenerateRecoveryKey();
-      if (!mounted) return;
-      setState(() => _busy = false);
-      await showRecoveryKeyDialog(context, recoveryKey);
+      await action();
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -63,6 +79,7 @@ class _SettingsSecuritySectionState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final skipped = ref.watch(cryptoProvider) is CryptoSkipped;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,18 +91,26 @@ class _SettingsSecuritySectionState
             vertical: AppSpacing.xs,
           ),
           child: Text(
-            l10n.securityInfo,
+            skipped ? l10n.securitySkippedInfo : l10n.securityInfo,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
-        ActionTile(
-          icon: Icons.key_outlined,
-          title: l10n.securityNewRecoveryKey,
-          subtitle: l10n.securityNewRecoveryKeySubtitle,
-          onTap: _busy ? null : _newRecoveryKey,
-        ),
+        if (skipped)
+          ActionTile(
+            icon: Icons.lock_outline,
+            title: l10n.securityEnable,
+            subtitle: l10n.securityEnableSubtitle,
+            onTap: _busy ? null : _enableEncryption,
+          )
+        else
+          ActionTile(
+            icon: Icons.key_outlined,
+            title: l10n.securityNewRecoveryKey,
+            subtitle: l10n.securityNewRecoveryKeySubtitle,
+            onTap: _busy ? null : _newRecoveryKey,
+          ),
         if (_busy)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),

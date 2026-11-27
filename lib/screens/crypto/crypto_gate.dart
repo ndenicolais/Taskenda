@@ -19,7 +19,8 @@ import 'crypto_widgets.dart';
 import 'recovery_key_screen.dart';
 
 /// Between sign-in and the app: shows [child] only once the user's
-/// encryption keys are unlocked, and the setup, unlock or recovery-key
+/// encryption keys are unlocked (or encryption was skipped), and the
+/// setup, unlock or recovery-key
 /// screens until then. [loading] is shown while the keys are looked up.
 class CryptoGate extends ConsumerWidget {
   const CryptoGate({super.key, required this.child, required this.loading});
@@ -37,7 +38,7 @@ class CryptoGate extends ConsumerWidget {
         recoveryKey: pendingRecoveryKey,
       ),
       CryptoUnlocked(offerRecoveryKey: true) => const RecoveryKeyOfferScreen(),
-      CryptoUnlocked() => child,
+      CryptoUnlocked() || CryptoSkipped() => child,
       CryptoLoadFailed() => const _LoadFailedScreen(),
     };
   }

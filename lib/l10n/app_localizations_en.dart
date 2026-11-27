@@ -2337,7 +2337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policy_section_storage_text =>
-      'Account and content are stored on Google Firebase (Firebase Authentication and Cloud Firestore), services provided by Google. Content is stored on servers in the European Union, while Firebase Authentication may also process data outside the European Union: the transfer takes place with the safeguards provided by the Google Firebase terms. Notes, tasks, events, labels and lists are end-to-end encrypted: they are encrypted on your device before they are saved, and only you and the people you share an item with can read them, not the developer nor Google. The server can still read only the technical information the app needs to work: how many items you have, when they were created, changed and deleted, whether an item is pinned, archived or in the trash, its order, the times of reminders and alerts and who you share it with. Data travels encrypted and the database security rules make sure only your account can read and change your content, plus the people you choose to share an item with. Sharing notifications are sent through Firebase Cloud Messaging, a Google service, and only contain the name of who shared. The developer does not look at your content and does not share it with anyone.\n\nWhile you type the location of an event, the typed text, the app language and the country set on the device go through Taskenda\'s server (Firebase Cloud Functions) to Google\'s Places service to suggest places and addresses: nothing else is sent, neither your position nor your account data, and Google does not receive your IP address. If you tap the location to open it in Maps, the search is handed to the Google Maps app or website.';
+      'Account and content are stored on Google Firebase (Firebase Authentication and Cloud Firestore), services provided by Google. Content is stored on servers in the European Union, while Firebase Authentication may also process data outside the European Union: the transfer takes place with the safeguards provided by the Google Firebase terms. Notes, tasks, events, labels and lists are end-to-end encrypted: they are encrypted on your device before they are saved, and only you and the people you share an item with can read them, not the developer nor Google. The server can still read only the technical information the app needs to work: how many items you have, when they were created, changed and deleted, whether an item is pinned, archived or in the trash, its order, the times of reminders and alerts and who you share it with. If a passkey can\'t be created at your first sign-in and you choose to continue without encryption, your content is saved without end-to-end encryption and protected by the database security rules until you turn it on from Settings → Security; other users\' encrypted items can\'t be shared with you until then. Data travels encrypted and the database security rules make sure only your account can read and change your content, plus the people you choose to share an item with. Sharing notifications are sent through Firebase Cloud Messaging, a Google service, and only contain the name of who shared. The developer does not look at your content and does not share it with anyone.\n\nWhile you type the location of an event, the typed text, the app language and the country set on the device go through Taskenda\'s server (Firebase Cloud Functions) to Google\'s Places service to suggest places and addresses: nothing else is sent, neither your position nor your account data, and Google does not receive your IP address. If you tap the location to open it in Maps, the search is handed to the Google Maps app or website.';
 
   @override
   String get policy_section_device_title => '5. On-device processing';
@@ -2479,6 +2479,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cryptoSetupSubmit => 'Create the passkey';
 
   @override
+  String get cryptoSkip => 'Continue without encryption';
+
+  @override
+  String get cryptoSkipTitle => 'Continue without encryption?';
+
+  @override
+  String get cryptoSkipBody =>
+      'Notes, tasks and events will be saved to your account without end-to-end encryption, protected only by the database security rules. You can turn on encryption at any time from Settings → Security.';
+
+  @override
+  String get cryptoSkipConfirm => 'Continue';
+
+  @override
   String get cryptoUnlockTitle => 'Unlock your data';
 
   @override
@@ -2596,7 +2609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareErrorNoEncryption =>
-      'This person hasn\'t turned on encryption yet. Ask them to update Taskenda and sign in, then try again.';
+      'This person hasn\'t turned on encryption yet. Ask them to update Taskenda and turn it on from Settings → Security, then try again.';
 
   @override
   String get settingsSecurityTitle => 'Security';
@@ -2611,6 +2624,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityNewRecoveryKeySubtitle =>
       'Confirm with the passkey; your current recovery code, if any, will stop working';
+
+  @override
+  String get securitySkippedInfo =>
+      'End-to-end encryption is off: your data is protected only by the database security rules. Turn it on so only you and the people you share with can read it.';
+
+  @override
+  String get securityEnable => 'Turn on encryption';
+
+  @override
+  String get securityEnableSubtitle =>
+      'Create a passkey with your fingerprint or screen lock; your data will be encrypted';
 
   @override
   String get calendarParticipants => 'Participants';

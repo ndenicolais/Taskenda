@@ -2,6 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskenda/core/crypto/crypto_service.dart';
+import 'package:taskenda/core/crypto/item_cipher.dart';
 import 'package:taskenda/core/crypto/passkey_client.dart';
 import 'package:taskenda/core/crypto/user_keys.dart';
 import 'package:taskenda/providers/crypto_provider.dart';
@@ -28,6 +29,7 @@ void main() {
     final container = createTestContainer(
       db,
       uid: uid,
+      encrypted: true,
       overrides: cryptoOverrides(on ?? storage, passkeys),
     );
     container.listen(cryptoProvider, (_, _) {});
@@ -347,5 +349,79 @@ void main() {
     final (other, _) = await start(on: MemoryKeyStorage());
     await other.read(cryptoProvider.notifier).recover(recovery);
     expect(other.read(cryptoProvider), isA<CryptoUnlocked>());
+  });
+
+  group('skip', () {
+    Future<Map<String, dynamic>?> skippedDoc() async =>
+        (await db.doc('users/u1/crypto/skipped').get()).data();
+
+    Future<void> pump() async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('goes on in clear, for the whole account', () async {
+      final (c, _) = await start();
+      await c.read(cryptoProvider.notifier).skip();
+
+      expect(c.read(cryptoProvider), isA<CryptoSkipped>());
+      expect(await skippedDoc(), isNotNull);
+      expect(await bundleDoc(), isNull);
+      expect(c.read(itemCipherProvider), isA<ClearItemCipher>());
+      expect(c.read(itemCipherProvider)!.encrypts, isFalse);
+
+      // Another device of the same account: no setup asked.
+      final (_, other) = await start(on: MemoryKeyStorage());
+      expect(other, isA<CryptoSkipped>());
+    });
+
+    test('is refused when the account already has keys', () async {
+      final (c, _) = await start();
+      await start(
+        on: MemoryKeyStorage(),
+      ).then((s) => s.$1.read(cryptoProvider.notifier).setup());
+      await c.read(cryptoProvider.notifier).skip();
+      expect(c.read(cryptoProvider), isA<CryptoLocked>());
+      expect(await skippedDoc(), isNull);
+    });
+
+    test('encryption can be turned on later', () async {
+      final (c, _) = await start();
+      final notifier = c.read(cryptoProvider.notifier);
+      await notifier.skip();
+
+      await notifier.setup();
+      final unlocked = c.read(cryptoProvider) as CryptoUnlocked;
+      expect(unlocked.offerRecoveryKey, isTrue);
+      expect(await skippedDoc(), isNull);
+      expect(await bundleDoc(), isNotNull);
+      expect(c.read(itemCipherProvider)!.encrypts, isTrue);
+    });
+
+    test('a failed passkey while turning it on stays skipped', () async {
+      final (c, _) = await start();
+      final notifier = c.read(cryptoProvider.notifier);
+      await notifier.skip();
+      passkeys.nextError = const PasskeyUnavailableException();
+      await expectLater(
+        notifier.setup(),
+        throwsA(isA<PasskeyUnavailableException>()),
+      );
+      expect(c.read(cryptoProvider), isA<CryptoSkipped>());
+      expect(await skippedDoc(), isNotNull);
+    });
+
+    test('keys created on another device lock this one', () async {
+      final (c, _) = await start();
+      await c.read(cryptoProvider.notifier).skip();
+
+      final (other, _) = await start(on: MemoryKeyStorage());
+      await other.read(cryptoProvider.notifier).setup();
+      await pump();
+
+      expect(c.read(cryptoProvider), isA<CryptoLocked>());
+      expect(c.read(itemCipherProvider), isNull);
+    });
   });
 }

@@ -4037,7 +4037,7 @@ abstract class AppLocalizations {
   /// No description provided for @policy_section_storage_text.
   ///
   /// In it, this message translates to:
-  /// **'Account e contenuti sono conservati su Google Firebase (Firebase Authentication e Cloud Firestore), servizi forniti da Google. I contenuti sono conservati su server nell\'Unione europea, mentre Firebase Authentication può trattare i dati anche fuori dall\'Unione europea: il trasferimento avviene con le garanzie previste dai termini di Google Firebase. Note, task, eventi, etichette ed elenchi sono cifrati end-to-end: vengono cifrati sul tuo dispositivo prima di essere salvati e possono leggerli solo tu e le persone con cui condividi un elemento, non lo sviluppatore né Google. Sul server restano leggibili solo le informazioni tecniche che servono a far funzionare l\'app: quanti elementi hai, le date di creazione, modifica ed eliminazione, se un elemento è fissato, archiviato o nel cestino, il suo ordine, gli orari di promemoria e avvisi e con chi lo condividi. I dati viaggiano cifrati e le regole di sicurezza del database fanno sì che solo il tuo account possa leggere e modificare i tuoi contenuti, oltre alle persone con cui scegli di condividere un elemento. Le notifiche di condivisione sono inviate tramite Firebase Cloud Messaging, un servizio di Google, e contengono solo il nome di chi condivide. Lo sviluppatore non consulta i tuoi contenuti e non li condivide con nessuno.\n\nMentre scrivi il luogo di un evento, il testo digitato, la lingua dell\'app e il paese impostato sul dispositivo passano dal server di Taskenda (Firebase Cloud Functions) al servizio Google Places di Google per suggerirti luoghi e indirizzi: non viene inviato nient\'altro, né la tua posizione né i dati del tuo account, e Google non riceve il tuo indirizzo IP. Se tocchi il luogo per aprirlo in Maps, la ricerca passa all\'app o al sito di Google Maps.'**
+  /// **'Account e contenuti sono conservati su Google Firebase (Firebase Authentication e Cloud Firestore), servizi forniti da Google. I contenuti sono conservati su server nell\'Unione europea, mentre Firebase Authentication può trattare i dati anche fuori dall\'Unione europea: il trasferimento avviene con le garanzie previste dai termini di Google Firebase. Note, task, eventi, etichette ed elenchi sono cifrati end-to-end: vengono cifrati sul tuo dispositivo prima di essere salvati e possono leggerli solo tu e le persone con cui condividi un elemento, non lo sviluppatore né Google. Sul server restano leggibili solo le informazioni tecniche che servono a far funzionare l\'app: quanti elementi hai, le date di creazione, modifica ed eliminazione, se un elemento è fissato, archiviato o nel cestino, il suo ordine, gli orari di promemoria e avvisi e con chi lo condividi. Se al primo accesso non è possibile creare la passkey e scegli di continuare senza cifratura, i tuoi contenuti vengono salvati senza cifratura end-to-end e sono protetti dalle regole di sicurezza del database, finché non la attivi da Impostazioni → Sicurezza; gli elementi cifrati di altri utenti non possono essere condivisi con te finché non la attivi. I dati viaggiano cifrati e le regole di sicurezza del database fanno sì che solo il tuo account possa leggere e modificare i tuoi contenuti, oltre alle persone con cui scegli di condividere un elemento. Le notifiche di condivisione sono inviate tramite Firebase Cloud Messaging, un servizio di Google, e contengono solo il nome di chi condivide. Lo sviluppatore non consulta i tuoi contenuti e non li condivide con nessuno.\n\nMentre scrivi il luogo di un evento, il testo digitato, la lingua dell\'app e il paese impostato sul dispositivo passano dal server di Taskenda (Firebase Cloud Functions) al servizio Google Places di Google per suggerirti luoghi e indirizzi: non viene inviato nient\'altro, né la tua posizione né i dati del tuo account, e Google non riceve il tuo indirizzo IP. Se tocchi il luogo per aprirlo in Maps, la ricerca passa all\'app o al sito di Google Maps.'**
   String get policy_section_storage_text;
 
   /// No description provided for @policy_section_device_title.
@@ -4280,6 +4280,30 @@ abstract class AppLocalizations {
   /// **'Crea la passkey'**
   String get cryptoSetupSubmit;
 
+  /// No description provided for @cryptoSkip.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua senza cifratura'**
+  String get cryptoSkip;
+
+  /// No description provided for @cryptoSkipTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Continuare senza cifratura?'**
+  String get cryptoSkipTitle;
+
+  /// No description provided for @cryptoSkipBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Note, task ed eventi verranno salvati sul tuo account senza cifratura end-to-end, protetti solo dalle regole di sicurezza del database. Potrai attivare la cifratura in qualsiasi momento da Impostazioni → Sicurezza.'**
+  String get cryptoSkipBody;
+
+  /// No description provided for @cryptoSkipConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua'**
+  String get cryptoSkipConfirm;
+
   /// No description provided for @cryptoUnlockTitle.
   ///
   /// In it, this message translates to:
@@ -4487,7 +4511,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrorNoEncryption.
   ///
   /// In it, this message translates to:
-  /// **'Questa persona non ha ancora attivato la cifratura. Chiedile di aggiornare Taskenda e di accedere, poi riprova.'**
+  /// **'Questa persona non ha ancora attivato la cifratura. Chiedile di aggiornare Taskenda e di attivarla da Impostazioni → Sicurezza, poi riprova.'**
   String get shareErrorNoEncryption;
 
   /// No description provided for @settingsSecurityTitle.
@@ -4513,6 +4537,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Confermi con la passkey; il codice di recupero attuale, se c\'è, smetterà di funzionare'**
   String get securityNewRecoveryKeySubtitle;
+
+  /// No description provided for @securitySkippedInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'La cifratura end-to-end non è attiva: i tuoi dati sono protetti solo dalle regole di sicurezza del database. Attivala per far sì che solo tu e le persone con cui condividi possiate leggerli.'**
+  String get securitySkippedInfo;
+
+  /// No description provided for @securityEnable.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva la cifratura'**
+  String get securityEnable;
+
+  /// No description provided for @securityEnableSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea una passkey con l\'impronta o il blocco schermo; i tuoi dati verranno cifrati'**
+  String get securityEnableSubtitle;
 
   /// No description provided for @calendarParticipants.
   ///

@@ -117,6 +117,24 @@ void main() {
     expect(find.byType(CryptoSetupScreen), findsOneWidget);
   });
 
+  testWidgets('skip appears only after the passkey fails, then opens the app', (
+    tester,
+  ) async {
+    await pumpGate(tester);
+    expect(find.text(itL10n.cryptoSkip), findsNothing);
+
+    passkeys.nextError = const PasskeyUnavailableException('no screen lock');
+    await tapAndSettle(tester, find.text(itL10n.cryptoSetupSubmit));
+    expect(find.text(itL10n.cryptoSkip), findsOneWidget);
+
+    await tapVisible(tester, find.text(itL10n.cryptoSkip));
+    expect(find.text(itL10n.cryptoSkipTitle), findsOneWidget);
+    await tapAndSettle(tester, find.text(itL10n.cryptoSkipConfirm));
+
+    expect(container.read(cryptoProvider), isA<CryptoSkipped>());
+    expect(find.text('app'), findsOneWidget);
+  });
+
   testWidgets('the recovery key screen needs the checkbox to continue', (
     tester,
   ) async {
