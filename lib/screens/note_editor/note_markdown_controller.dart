@@ -12,6 +12,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import 'note_markdown_style.dart';
+
 /// Formatting of one character of a note's Markdown text, as bit flags
 /// (see [markdownLiveFlags]).
 abstract final class MdFlag {
@@ -38,6 +40,13 @@ abstract final class MdFlag {
 final _prefix = RegExp(r'^(\s*)(#{1,6} |[-*+] \[[ xX]\] |> )?');
 final _code = RegExp(r'`([^`\n]+)`');
 final _link = RegExp(r'\[([^\]\n]+)\]\(([^)\s]+)\)');
+
+/// A bare URL typed or pasted in the text (`https://…`, `www.…`), without
+/// the trailing punctuation that usually ends the sentence.
+final _bareUrl = RegExp(
+  r'''(?<![\w@/])(?:https?://|www\.)[^\s<>()\[\]]+(?<![.,;:!?'"*_~])''',
+  caseSensitive: false,
+);
 final _inline = <(RegExp, int)>[
   (RegExp(r'\*\*(?=\S)(.+?)(?<=\S)\*\*'), MdFlag.bold),
   (RegExp(r'__(?=\S)(.+?)(?<=\S)__'), MdFlag.bold),
@@ -113,13 +122,30 @@ void _flagLine(String line, Uint16List flags, int offset) {
     mark(textEnd, m.end, MdFlag.marker);
   }
 
+  // Bare URLs, outside code and `[text](url)` links: styled as links too,
+  // and their `_`/`*` are not emphasis.
+  final urlRanges = <(int, int)>[];
+  for (final m in _bareUrl.allMatches(line, contentStart)) {
+    if (inCode(m.start, m.end)) continue;
+    var taken = false;
+    for (var i = m.start; i < m.end && !taken; i++) {
+      taken = flags[offset + i] & (MdFlag.link | MdFlag.marker) != 0;
+    }
+    if (taken) continue;
+    urlRanges.add((m.start, m.end));
+    mark(m.start, m.end, MdFlag.link);
+  }
+  bool inUrl(int i) => urlRanges.any((r) => i >= r.$1 && i < r.$2);
+
   for (final (pattern, flag) in _inline) {
     for (final m in pattern.allMatches(line, contentStart)) {
       if (inCode(m.start, m.end)) continue;
       final width = (m.end - m.start - m.group(1)!.length) ~/ 2;
       // Its markers already belong to another format (`***`, a link).
       if (flags[offset + m.start] & MdFlag.marker != 0 ||
-          flags[offset + m.end - 1] & MdFlag.marker != 0) {
+          flags[offset + m.end - 1] & MdFlag.marker != 0 ||
+          inUrl(m.start) ||
+          inUrl(m.end - 1)) {
         continue;
       }
       mark(m.start, m.start + width, MdFlag.marker);
@@ -218,6 +244,7 @@ class NoteMarkdownController extends TextEditingController {
     if (key & (MdFlag.quote | MdFlag.done) != 0) {
       s = s.copyWith(color: color.withAlpha(170));
     }
+    if (key & MdFlag.link != 0) s = s.copyWith(color: noteLinkColor(color));
     if (key & MdFlag.code != 0) {
       s = s.copyWith(
         fontFamily: 'monospace',

@@ -43,6 +43,22 @@ void main() {
       expect(withFlag(text, MdFlag.marker), '[](https://a.b)``');
     });
 
+    test('bare URLs are links, without trailing punctuation', () {
+      const text = 'go to https://x.com/a_b*c*d, or www.y.it. **https://z.io**';
+      expect(
+        withFlag(text, MdFlag.link),
+        'https://x.com/a_b*c*dwww.y.ithttps://z.io',
+      );
+      expect(withFlag(text, MdFlag.italic), '');
+      expect(withFlag(text, MdFlag.bold), 'https://z.io');
+      expect(withFlag(text, MdFlag.marker), '****');
+    });
+
+    test('a URL inside a Markdown link or code is not a bare URL', () {
+      const text = '[site](https://a.b) `https://c.d`';
+      expect(withFlag(text, MdFlag.link), 'site');
+    });
+
     test('quotes and ticked tasks', () {
       const text = '> said\n- [x] done\n- [ ] todo';
       expect(withFlag(text, MdFlag.quote), 'said');

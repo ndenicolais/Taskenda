@@ -11,6 +11,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
+/// Color of a link in a note whose text is [textColor]: a blue that reads
+/// on the note's background, dark on light notes and light on dark ones.
+Color noteLinkColor(Color textColor) =>
+    textColor.computeLuminance() > 0.4
+        ? const Color(0xFF8AB4F8)
+        : const Color(0xFF1A73E8);
+
 /// Markdown style sheet of a note: every element (headings, lists, quotes,
 /// code, links) uses the note's font and text color from [base], so the
 /// formatted view matches the note instead of the app theme.
@@ -37,9 +44,9 @@ MarkdownStyleSheet noteMarkdownStyleSheet(TextStyle base) {
       decorationColor: color,
     ),
     a: TextStyle(
-      color: color,
+      color: noteLinkColor(color),
       decoration: TextDecoration.underline,
-      decorationColor: color,
+      decorationColor: noteLinkColor(color),
     ),
     listBullet: base,
     tableBody: base,
