@@ -44,7 +44,8 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="taskenda_shared_notes" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+        <!-- Drops the reminders missed by more than 1 hour while the phone was off, then runs the plugin's ScheduledNotificationBootReceiver. -->
+        <receiver android:exported="false" android:name=".RemindersBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
