@@ -78,7 +78,8 @@ class NotesApp extends ConsumerWidget {
     // events change — otherwise they stay on their placeholder values forever.
     ref.listen(activeNotesProvider, (_, _) => _syncHomeWidget(ref));
     ref.listen(activeTasksProvider, (_, _) => _syncHomeWidget(ref));
-    ref.listen(activeEventsProvider, (_, _) => _syncHomeWidget(ref));
+    // Hiding an imported calendar takes its events off the widget too.
+    ref.listen(visibleActiveEventsProvider, (_, _) => _syncHomeWidget(ref));
     // The widget labels are in the UI language.
     ref.listen(appLanguageProvider, (_, _) => _syncHomeWidget(ref));
     // The list widgets follow the app theme.
@@ -173,7 +174,7 @@ class NotesApp extends ConsumerWidget {
     WidgetService.instance.scheduleSync(
       ref.read(activeNotesProvider),
       ref.read(activeTasksProvider),
-      ref.read(activeEventsProvider),
+      ref.read(visibleActiveEventsProvider),
       ref.read(themeModeProvider),
     );
   }

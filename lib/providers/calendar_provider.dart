@@ -483,6 +483,18 @@ final activeEventsProvider = Provider<List<CalendarEventModel>>((ref) {
   return events.where((e) => !e.isArchived && e.deletedAt == null).toList();
 });
 
+/// Active events but those of the hidden imported calendars: what the
+/// Home screen widget lists.
+final visibleActiveEventsProvider = Provider<List<CalendarEventModel>>((ref) {
+  final hidden = ref.watch(hiddenCalendarIdsProvider);
+  final events = ref.watch(activeEventsProvider);
+  if (hidden.isEmpty) return events;
+  return [
+    for (final e in events)
+      if (!hidden.contains(e.calendarId)) e,
+  ];
+});
+
 final archivedEventsProvider = Provider<List<CalendarEventModel>>((ref) {
   final events = ref.watch(calendarProvider);
   return events.where((e) => e.isArchived && e.deletedAt == null).toList();
