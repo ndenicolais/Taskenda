@@ -16,6 +16,7 @@ import '../../l10n/l10n.dart';
 import '../../models/calendar_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calendar_provider.dart';
+import '../../providers/imported_calendars_provider.dart';
 import '../../providers/settings/ui_provider.dart';
 import '../../theme/app_font_sizes.dart';
 import '../../theme/app_spacing.dart';
@@ -142,7 +143,10 @@ class _CalendarEventDetailsScreenState
   Widget build(BuildContext context) {
     final current = _current(ref.watch(calendarProvider));
     if (current == null || current.deletedAt != null) _close();
-    final event = current ?? widget.event;
+    final event = withCalendarColor(
+      current ?? widget.event,
+      ref.watch(calendarColorsProvider),
+    );
     final members = event.membersExcept(ref.watch(currentUidProvider));
 
     final l10n = context.l10n;

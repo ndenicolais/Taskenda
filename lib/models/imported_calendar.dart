@@ -10,15 +10,20 @@
 
 import 'dart:convert';
 
+import 'package:flutter/painting.dart';
+import '../theme/app_colors.dart';
+
 /// A calendar imported from an ICS file: its events carry [id] as
 /// `CalendarEventModel.calendarId`, so it can be hidden from the calendar
-/// views ([visible]), renamed or removed with all its events.
+/// views ([visible]), renamed, colored ([color]) or removed with all its
+/// events.
 class ImportedCalendar {
   const ImportedCalendar({
     required this.id,
     required this.name,
     String? sourceName,
     this.visible = true,
+    this.color,
     required this.importedAt,
   }) : sourceName = sourceName ?? name;
 
@@ -31,13 +36,24 @@ class ImportedCalendar {
   /// same file imported again still adds to this calendar.
   final String sourceName;
   final bool visible;
+
+  /// Card fill of its events that have no color of their own (a note
+  /// swatch, shown as its counterpart in the other theme); null keeps the
+  /// automatic one.
+  final Color? color;
   final DateTime importedAt;
 
-  ImportedCalendar copyWith({String? name, bool? visible}) => ImportedCalendar(
+  ImportedCalendar copyWith({
+    String? name,
+    bool? visible,
+    Color? color,
+    bool clearColor = false,
+  }) => ImportedCalendar(
     id: id,
     name: name ?? this.name,
     sourceName: sourceName,
     visible: visible ?? this.visible,
+    color: clearColor ? null : (color ?? this.color),
     importedAt: importedAt,
   );
 
@@ -46,6 +62,7 @@ class ImportedCalendar {
     'name': name,
     if (sourceName != name) 'sourceName': sourceName,
     'visible': visible,
+    if (color != null) 'color': color!.toARGB32(),
     'importedAt': importedAt.toIso8601String(),
   };
 
@@ -60,6 +77,10 @@ class ImportedCalendar {
       name: name,
       sourceName: json['sourceName'] as String?,
       visible: json['visible'] as bool? ?? true,
+      color:
+          json['color'] is int
+              ? AppColors.fromStored(json['color'] as int)
+              : null,
       importedAt:
           DateTime.tryParse(json['importedAt'] as String? ?? '') ??
           DateTime(2000),

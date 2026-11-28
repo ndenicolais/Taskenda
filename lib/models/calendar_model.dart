@@ -72,6 +72,10 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
   // The imported calendar ([ImportedCalendar.id]) the event came from;
   // null for the user's own events. Personal: never shared.
   String? calendarId;
+  // The color of [calendarId], set only on the copies the calendar views
+  // show (see `withCalendarColor`): never persisted, used when [color] is
+  // null.
+  Color? calendarColor;
   final DateTime createdAt;
   DateTime updatedAt;
   @override
@@ -107,6 +111,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     this.alertMinutesBefore = 0,
     List<String>? tags,
     this.calendarId,
+    this.calendarColor,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.deletedAt,
@@ -263,6 +268,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       alertMinutesBefore: alertMinutesBefore ?? this.alertMinutesBefore,
       tags: tags ?? this.tags,
       calendarId: calendarId ?? this.calendarId,
+      calendarColor: calendarColor,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),

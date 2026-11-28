@@ -8,8 +8,10 @@
 // Contact: ndn21dev@gmail.com
 // GitHub: https://github.com/ndenicolais
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../models/calendar_model.dart';
 import '../models/imported_calendar.dart';
 import 'calendar_provider.dart';
 import 'core_providers.dart';
@@ -75,6 +77,16 @@ class ImportedCalendarsNotifier extends Notifier<List<ImportedCalendar>> {
     _set([for (final c in state) c.id == id ? c.copyWith(name: trimmed) : c]);
   }
 
+  /// Colors the calendar's events that have no color of their own; null
+  /// goes back to the automatic colors.
+  void setColor(String id, Color? color) => _set([
+    for (final c in state)
+      if (c.id == id)
+        c.copyWith(color: color, clearColor: color == null)
+      else
+        c,
+  ]);
+
   void setVisible(String id, bool visible) => _set([
     for (final c in state) c.id == id ? c.copyWith(visible: visible) : c,
   ]);
@@ -110,6 +122,26 @@ final importedCalendarsProvider =
     NotifierProvider<ImportedCalendarsNotifier, List<ImportedCalendar>>(
       ImportedCalendarsNotifier.new,
     );
+
+/// The color of each imported calendar that has one, by id.
+final calendarColorsProvider = Provider<Map<String, Color>>((ref) {
+  return {
+    for (final c in ref.watch(importedCalendarsProvider))
+      if (c.color case final color?) c.id: color,
+  };
+});
+
+/// [event] as the calendar views show it: a copy carrying the color of its
+/// imported calendar ([colors], from [calendarColorsProvider]), or [event]
+/// itself when the calendar has none.
+CalendarEventModel withCalendarColor(
+  CalendarEventModel event,
+  Map<String, Color> colors,
+) {
+  final color = colors[event.calendarId];
+  if (color == null || event.calendarColor == color) return event;
+  return event.copyWith()..calendarColor = color;
+}
 
 /// The ids of the imported calendars hidden from the calendar views.
 final hiddenCalendarIdsProvider = Provider<Set<String>>((ref) {

@@ -115,7 +115,7 @@ CalendarItemStyle calendarItemStyle(
         )
         : _style(_holidaySwatch, isDark, Icons.favorite_border);
   }
-  final custom = item.color;
+  final custom = item.color ?? item.calendarColor;
   if (item.isBirthday) {
     return _style(
       custom != null ? _customSwatch(custom) : _birthdaySwatch,

@@ -1,9 +1,12 @@
 // Taskenda — Copyright © 2026 Nicola De Nicolais — All Rights Reserved.
 // Licensed under a source-available, non-commercial license. See LICENSE.
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskenda/models/calendar_model.dart';
 import 'package:taskenda/models/imported_calendar.dart';
+import 'package:taskenda/providers/imported_calendars_provider.dart';
+import 'package:taskenda/theme/app_colors.dart';
 
 void main() {
   test('ImportedCalendar list round-trips and skips invalid entries', () {
@@ -50,5 +53,29 @@ void main() {
       endTime: DateTime(2026),
     );
     expect(own.toJson().containsKey('calendarId'), isFalse);
+  });
+
+  test('calendar color round-trips and colors only uncolored events', () {
+    final swatch = AppColors.noteSwatchesLight[2];
+    final c = ImportedCalendar(
+      id: 'cal',
+      name: 'Motordule',
+      importedAt: DateTime(2026),
+    ).copyWith(color: swatch);
+    final restored =
+        ImportedCalendar.listFromJson(ImportedCalendar.listToJson([c]))!.single;
+    expect(restored.color, swatch);
+    expect(restored.copyWith(clearColor: true).color, isNull);
+
+    final e = CalendarEventModel(
+      startTime: DateTime(2026),
+      endTime: DateTime(2026),
+      calendarId: 'cal',
+    );
+    final shown = withCalendarColor(e, {'cal': swatch});
+    expect(shown.calendarColor, swatch);
+    expect(shown.toJson().containsKey('calendarColor'), isFalse);
+    expect(shown.toJson().containsKey('color'), isFalse);
+    expect(withCalendarColor(e, const <String, Color>{}), same(e));
   });
 }

@@ -13,13 +13,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../models/imported_calendar.dart';
 import '../../providers/calendar_provider.dart';
+import '../../theme/app_colors.dart';
 import '../../providers/imported_calendars_provider.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/shared/app_dialogs.dart';
 import '../../widgets/shared/error_feedback.dart';
+import '../../widgets/style_editor/color_picker_widget.dart';
 
 /// The calendars imported from ICS files: each can be shown or hidden in
-/// the calendar views, renamed, or removed together with its events.
+/// the calendar views, renamed, colored, or removed together with its
+/// events.
 Future<void> showImportedCalendarsSheet(BuildContext context) =>
     showAppSheet<void>(
       context,
@@ -87,6 +90,18 @@ class _ImportedCalendarsSheet extends ConsumerWidget {
   }
 }
 
+/// [color] as shown in the current theme: a note swatch picked in the
+/// other theme becomes its counterpart.
+Color _shown(Color color, bool isDark) {
+  final from =
+      isDark ? AppColors.noteSwatchesLight : AppColors.noteSwatchesDark;
+  final to = isDark ? AppColors.noteSwatchesDark : AppColors.noteSwatchesLight;
+  final i = from.indexOf(color);
+  return i >= 0 ? to[i] : color;
+}
+
+enum _Action { rename, color, remove }
+
 class _CalendarTile extends ConsumerWidget {
   const _CalendarTile({
     required this.calendar,
@@ -109,6 +124,53 @@ class _CalendarTile extends ConsumerWidget {
     );
     if (name == null || !context.mounted) return;
     ref.read(importedCalendarsProvider.notifier).rename(calendar.id, name);
+  }
+
+  Future<void> _pickColor(BuildContext context, WidgetRef ref) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final current = calendar.color;
+    final notifier = ref.read(importedCalendarsProvider.notifier);
+    await showAppSheet<void>(
+      context,
+      builder:
+          (ctx) => Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ctx.l10n.calendarColor,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                ColorPickerWidget(
+                  current:
+                      current == null
+                          ? Colors.transparent
+                          : _shown(current, isDark),
+                  isDark: isDark,
+                  onPick: (color) {
+                    notifier.setColor(calendar.id, color);
+                    Navigator.pop(ctx);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.format_color_reset_outlined),
+                  title: Text(ctx.l10n.calendarColorDefault),
+                  selected: current == null,
+                  onTap: () {
+                    notifier.setColor(calendar.id, null);
+                    Navigator.pop(ctx);
+                  },
+                ),
+              ],
+            ),
+          ),
+    );
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
@@ -135,16 +197,47 @@ class _CalendarTile extends ConsumerWidget {
           (v) => ref
               .read(importedCalendarsProvider.notifier)
               .setVisible(calendar.id, v ?? true),
-      title: Text(calendar.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Row(
+        children: [
+          if (calendar.color case final color?) ...[
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: _shown(
+                  color,
+                  Theme.of(context).brightness == Brightness.dark,
+                ),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Flexible(
+            child: Text(
+              calendar.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
       subtitle: Text(context.l10n.calendarsEventCount(count)),
-      secondary: PopupMenuButton<bool>(
+      secondary: PopupMenuButton<_Action>(
         tooltip: context.l10n.calendarsOptions,
         onSelected:
-            (rename) => rename ? _rename(context, ref) : _remove(context, ref),
+            (action) => switch (action) {
+              _Action.rename => _rename(context, ref),
+              _Action.color => _pickColor(context, ref),
+              _Action.remove => _remove(context, ref),
+            },
         itemBuilder:
             (ctx) => [
               PopupMenuItem(
-                value: true,
+                value: _Action.rename,
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.edit_outlined),
@@ -152,7 +245,15 @@ class _CalendarTile extends ConsumerWidget {
                 ),
               ),
               PopupMenuItem(
-                value: false,
+                value: _Action.color,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(ctx.l10n.calendarColor),
+                ),
+              ),
+              PopupMenuItem(
+                value: _Action.remove,
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.delete_outline),

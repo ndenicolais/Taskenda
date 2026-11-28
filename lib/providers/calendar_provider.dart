@@ -573,9 +573,10 @@ final calendarItemsProvider = Provider<List<CalendarEventModel>>((ref) {
   // the cached events are in makes it all appear together.
   if (!ref.watch(calendarCacheSeededProvider).hasValue) return const [];
   final hidden = ref.watch(hiddenCalendarIdsProvider);
+  final colors = ref.watch(calendarColorsProvider);
   return [
     for (final e in ref.watch(activeEventsProvider))
-      if (!hidden.contains(e.calendarId)) e,
+      if (!hidden.contains(e.calendarId)) withCalendarColor(e, colors),
     ...ref.watch(calendarHolidayItemsProvider),
     if (ref.watch(calendarShowTasksProvider))
       ...ref.watch(calendarTaskItemsProvider),
