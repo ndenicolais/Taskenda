@@ -1,0 +1,41 @@
+// Taskenda — Copyright © 2026 Nicola De Nicolais — All Rights Reserved.
+// Licensed under a source-available, non-commercial license. See LICENSE.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:taskenda/models/calendar_model.dart';
+import 'package:taskenda/models/imported_calendar.dart';
+
+void main() {
+  test('ImportedCalendar list round-trips and skips invalid entries', () {
+    final c = ImportedCalendar(
+      id: 'a',
+      name: 'Motordule',
+      visible: false,
+      importedAt: DateTime(2026, 11, 28),
+    );
+    final restored = ImportedCalendar.listFromJson(
+      ImportedCalendar.listToJson([c]).replaceFirst('[', '[{"name":1},'),
+    )!;
+    expect(restored, hasLength(1));
+    expect(restored.single.id, 'a');
+    expect(restored.single.name, 'Motordule');
+    expect(restored.single.visible, isFalse);
+    expect(ImportedCalendar.listFromJson('not json'), isNull);
+  });
+
+  test('CalendarEventModel keeps calendarId through JSON and copyWith', () {
+    final e = CalendarEventModel(
+      title: 'GP',
+      startTime: DateTime(2026, 3, 1),
+      endTime: DateTime(2026, 3, 1, 2),
+      calendarId: 'cal1',
+    );
+    expect(CalendarEventModel.fromJson(e.toJson()).calendarId, 'cal1');
+    expect(e.copyWith(title: 'x').calendarId, 'cal1');
+    final own = CalendarEventModel(
+      startTime: DateTime(2026),
+      endTime: DateTime(2026),
+    );
+    expect(own.toJson().containsKey('calendarId'), isFalse);
+  });
+}

@@ -2718,4 +2718,44 @@ class AppLocalizationsIt extends AppLocalizations {
   String policy_section_retention_text_clear(String email) {
     return 'I tuoi dati restano finché mantieni l\'account. Gli elementi nel cestino vengono eliminati definitivamente dopo 7 giorni. Puoi eliminare l\'account e tutti i dati da Impostazioni > Account > Elimina account: vengono cancellati l\'account e i contenuti su Firebase, compresi note, task ed eventi che hai condiviso (che spariscono anche per i collaboratori) e gli identificativi per le notifiche, vieni rimosso dagli elementi che altri hanno condiviso con te, la tua email esce dall\'elenco usato per la condivisione e, su questo dispositivo, vengono cancellati i promemoria e i backup automatici. Prima puoi esportare tutto da Impostazioni > Backup e dati > Backup globale. Eventuali copie residue nei sistemi di Google vengono rimosse nei tempi previsti da Firebase. Uscire dall\'account non cancella i dati; disinstallando l\'app vengono rimossi i dati salvati sul dispositivo, comprese le note audio. Puoi anche chiedere la cancellazione scrivendo a $email.';
   }
+
+  @override
+  String get calendarsTitle => 'Calendari';
+
+  @override
+  String get calendarsEmpty => 'Nessun calendario importato.';
+
+  @override
+  String get calendarsImportedDefaultName => 'Calendario importato';
+
+  @override
+  String calendarsEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventi',
+      one: '1 evento',
+      zero: 'Nessun evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarsRemove => 'Rimuovi calendario';
+
+  @override
+  String get calendarsRemoveTitle => 'Rimuovere il calendario?';
+
+  @override
+  String calendarsRemoveMessage(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '«$name» e i suoi $count eventi verranno eliminati definitivamente.',
+      one: '«$name» e il suo evento verranno eliminati definitivamente.',
+      zero: '«$name» verrà tolto dall\'elenco dei calendari.',
+    );
+    return '$_temp0';
+  }
 }

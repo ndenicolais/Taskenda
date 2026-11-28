@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/backup_service.dart' show BackupFrequency;
 import '../../models/event_template.dart';
 import '../../utils/event_alerts.dart' show noEventAlert;
+import '../../models/imported_calendar.dart';
 import '../calendar_provider.dart';
+import '../imported_calendars_provider.dart';
 import 'backup_provider.dart';
 import 'event_templates_provider.dart';
 import 'locale_provider.dart';
@@ -105,6 +107,16 @@ class PreferencesBackup {
       (ref, value) {
         if (value is String) {
           ref.read(eventTemplatesProvider.notifier).restoreJson(value);
+        }
+      },
+    ),
+    // Its events come with the calendar data (they carry its id).
+    'importedCalendars': _BackedUpSetting(
+      importedCalendarsProvider,
+      (v) => ImportedCalendar.listToJson(v as List<ImportedCalendar>),
+      (ref, value) {
+        if (value is String) {
+          ref.read(importedCalendarsProvider.notifier).restoreJson(value);
         }
       },
     ),

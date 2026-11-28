@@ -21,6 +21,7 @@ import '../utils/italian_holidays.dart';
 import 'auth_provider.dart';
 import 'core_providers.dart';
 import 'crypto_provider.dart';
+import 'imported_calendars_provider.dart';
 import 'reminders_actions.dart';
 import 'settings/locale_provider.dart';
 import 'settings/ui_provider.dart';
@@ -356,17 +357,60 @@ class CalendarNotifier extends Notifier<List<CalendarEventModel>>
   }
 
   /// Import events from an external source (e.g. ICS file), skipping
-  /// events whose [id] already exists in the current state.
-  Future<void> importEvents(List<CalendarEventModel> events) async {
+  /// events whose [id] already exists in the current state. With
+  /// [calendarId] the new events belong to that imported calendar, and so
+  /// do the own events already there that belong to none (imported before
+  /// calendars existed).
+  Future<void> importEvents(
+    List<CalendarEventModel> events, {
+    String? calendarId,
+  }) async {
     final existingIds = state.map((e) => e.id).toSet();
     // `add` also drops repeated ids within [events]: two writes to the same
     // document would keep only the last one.
-    final newEvents = events.where((e) => existingIds.add(e.id)).toList();
-    if (newEvents.isEmpty) return;
+    final newEvents = [
+      for (final e in events)
+        if (existingIds.add(e.id)) e.copyWith(calendarId: calendarId),
+    ];
+    final importedIds = {for (final e in events) e.id};
+    final adopted =
+        calendarId == null
+            ? <CalendarEventModel>[]
+            : [
+              for (final e in state)
+                if (e.calendarId == null &&
+                    !e.isForeignTo(_uid) &&
+                    importedIds.contains(e.id))
+                  e.copyWith(calendarId: calendarId),
+            ];
+    if (newEvents.isEmpty && adopted.isEmpty) return;
+    final adoptedById = {for (final e in adopted) e.id: e};
     await mutate(
-      (current) => [...newEvents, ...current],
+      (current) => [
+        ...newEvents,
+        for (final e in current) adoptedById[e.id] ?? e,
+      ],
+      () => commitInChunks([
+        for (final e in [...newEvents, ...adopted])
+          (WriteBatch b) => writeItem(b, e),
+      ]),
+    );
+  }
+
+  /// Permanently delete the own events of the imported calendar
+  /// [calendarId].
+  Future<void> deleteCalendarEvents(String calendarId) {
+    bool inCalendar(CalendarEventModel e) =>
+        e.calendarId == calendarId && !e.isForeignTo(_uid);
+    final ids = [
+      for (final e in state)
+        if (inCalendar(e)) e.id,
+    ];
+    if (ids.isEmpty) return Future.value();
+    return mutate(
+      (current) => current.where((e) => !inCalendar(e)).toList(),
       () => commitInChunks(
-        newEvents.map((e) => (WriteBatch b) => writeItem(b, e)).toList(),
+        ids.map((id) => (WriteBatch b) => b.delete(_col.doc(id))).toList(),
       ),
     );
   }
@@ -517,16 +561,19 @@ final calendarCacheSeededProvider = FutureProvider<void>((ref) {
   return ref.read(calendarProvider.notifier).cacheSeeded;
 });
 
-/// What the calendar views display: active events, the holidays switched on
-/// and, when enabled, the tasks with a due date.
+/// What the calendar views display: active events (but those of the
+/// imported calendars hidden), the holidays switched on and, when enabled,
+/// the tasks with a due date.
 final calendarItemsProvider = Provider<List<CalendarEventModel>>((ref) {
   // Holidays are computed locally and the tasks' cache read is much smaller:
   // shown before the events, they appeared ahead of them (~0.8 s with 625
   // events), so the calendar filled in steps. Holding everything back until
   // the cached events are in makes it all appear together.
   if (!ref.watch(calendarCacheSeededProvider).hasValue) return const [];
+  final hidden = ref.watch(hiddenCalendarIdsProvider);
   return [
-    ...ref.watch(activeEventsProvider),
+    for (final e in ref.watch(activeEventsProvider))
+      if (!hidden.contains(e.calendarId)) e,
     ...ref.watch(calendarHolidayItemsProvider),
     if (ref.watch(calendarShowTasksProvider))
       ...ref.watch(calendarTaskItemsProvider),

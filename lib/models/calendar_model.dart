@@ -69,6 +69,9 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
   // all-day events.
   int alertMinutesBefore;
   List<String> tags;
+  // The imported calendar ([ImportedCalendar.id]) the event came from;
+  // null for the user's own events. Personal: never shared.
+  String? calendarId;
   final DateTime createdAt;
   DateTime updatedAt;
   @override
@@ -103,6 +106,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     this.alertDayBefore = false,
     this.alertMinutesBefore = 0,
     List<String>? tags,
+    this.calendarId,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.deletedAt,
@@ -223,6 +227,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     bool? alertDayBefore,
     int? alertMinutesBefore,
     List<String>? tags,
+    String? calendarId,
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
@@ -257,6 +262,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       alertDayBefore: alertDayBefore ?? this.alertDayBefore,
       alertMinutesBefore: alertMinutesBefore ?? this.alertMinutesBefore,
       tags: tags ?? this.tags,
+      calendarId: calendarId ?? this.calendarId,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
@@ -291,6 +297,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     alertDayBefore: alertDayBefore,
     alertMinutesBefore: alertMinutesBefore,
     tags: tags,
+    calendarId: calendarId,
     createdAt: createdAt,
     updatedAt: updatedAt,
     deletedAt: deletedAt,
@@ -332,6 +339,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     'recurrenceWeekdays',
     'recurrenceMonthWeek',
     'recurrenceExceptions',
+    'calendarId',
     'deletedAt',
   ];
 
@@ -415,6 +423,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     'alertDayBefore': alertDayBefore,
     'alertMinutesBefore': alertMinutesBefore,
     'tags': tags,
+    if (calendarId != null) 'calendarId': calendarId,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
@@ -464,6 +473,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
                 ?.map((e) => e as String)
                 .toList() ??
             [],
+        calendarId: json['calendarId'] as String?,
         createdAt: DateTime.parse(json['createdAt'] as String),
         updatedAt: DateTime.parse(json['updatedAt'] as String),
         deletedAt:

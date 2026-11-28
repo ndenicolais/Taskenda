@@ -16,6 +16,7 @@ import '../../models/calendar_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calendar_provider.dart';
 import '../../providers/calendar_selection_provider.dart';
+import '../../providers/imported_calendars_provider.dart';
 import '../../theme/app_font_sizes.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/nav_scaffold.dart';
@@ -28,6 +29,7 @@ import 'calendar_search_bar.dart';
 import 'calendar_search_results_view.dart';
 import 'calendar_selection.dart';
 import 'calendar_year_view.dart';
+import 'imported_calendars_sheet.dart';
 
 // ── Main widget ───────────────────────────────────────────────────────────────
 
@@ -289,6 +291,12 @@ class _CalendarWorkspaceViewState extends ConsumerState<CalendarWorkspaceView> {
                   ? context.l10n.calendarHideTasks
                   : context.l10n.calendarShowTasks,
         ),
+        if (ref.watch(importedCalendarsProvider).isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.layers_outlined),
+            onPressed: () => showImportedCalendarsSheet(context),
+            tooltip: context.l10n.calendarsTitle,
+          ),
         if (!isSearching) ...[
           IconButton(
             icon: const Icon(Icons.today_outlined),

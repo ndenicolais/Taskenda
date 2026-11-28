@@ -20,6 +20,7 @@ import '../../utils/notification_service.dart';
 import '../auth_provider.dart';
 import '../calendar_provider.dart';
 import '../core_providers.dart';
+import '../imported_calendars_provider.dart';
 import '../labels_provider.dart';
 import '../notes_provider.dart';
 import '../reminders_actions.dart';
@@ -207,7 +208,17 @@ class DataActions {
     if (events.isEmpty) {
       return (count: 0, approximated: 0, saved: Future.value());
     }
-    final saved = _ref.read(calendarProvider.notifier).importEvents(events);
+    // Its events go in an imported calendar (see [importedCalendarsProvider]),
+    // the existing one of the same name if the file was imported before.
+    final calendar = _ref
+        .read(importedCalendarsProvider.notifier)
+        .obtain(
+          IcsImportService.calendarName(content) ??
+              currentL10n().calendarsImportedDefaultName,
+        );
+    final saved = _ref
+        .read(calendarProvider.notifier)
+        .importEvents(events, calendarId: calendar.id);
     // The new events are already in the state: schedule their alerts.
     _ref.read(remindersActionsProvider).resync().ignore();
     return (

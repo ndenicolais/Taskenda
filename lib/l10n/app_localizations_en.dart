@@ -2699,4 +2699,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String policy_section_retention_text_clear(String email) {
     return 'Your data is kept as long as you keep your account. Items in the trash are permanently deleted after 7 days. You can delete your account and all your data from Settings > Account > Delete account: the account and the content on Firebase are deleted, including the notes, tasks and events you shared (which disappear for the collaborators too) and the notification identifiers, you are removed from the items others shared with you, your email leaves the directory used for sharing and, on this device, reminders and automatic backups are deleted too. Before that you can export everything from Settings > Backup and data > Full backup. Any residual copies in Google\'s systems are removed within the time frames set by Firebase. Signing out does not delete data; uninstalling the app removes the data saved on the device, audio notes included. You can also ask for deletion by writing to $email.';
   }
+
+  @override
+  String get calendarsTitle => 'Calendars';
+
+  @override
+  String get calendarsEmpty => 'No imported calendars.';
+
+  @override
+  String get calendarsImportedDefaultName => 'Imported calendar';
+
+  @override
+  String calendarsEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+      zero: 'No events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarsRemove => 'Remove calendar';
+
+  @override
+  String get calendarsRemoveTitle => 'Remove the calendar?';
+
+  @override
+  String calendarsRemoveMessage(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '“$name” and its $count events will be permanently deleted.',
+      one: '“$name” and its event will be permanently deleted.',
+      zero: '“$name” will be removed from the list of calendars.',
+    );
+    return '$_temp0';
+  }
 }

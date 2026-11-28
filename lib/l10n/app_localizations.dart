@@ -4639,6 +4639,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I tuoi dati restano finché mantieni l\'account. Gli elementi nel cestino vengono eliminati definitivamente dopo 7 giorni. Puoi eliminare l\'account e tutti i dati da Impostazioni > Account > Elimina account: vengono cancellati l\'account e i contenuti su Firebase, compresi note, task ed eventi che hai condiviso (che spariscono anche per i collaboratori) e gli identificativi per le notifiche, vieni rimosso dagli elementi che altri hanno condiviso con te, la tua email esce dall\'elenco usato per la condivisione e, su questo dispositivo, vengono cancellati i promemoria e i backup automatici. Prima puoi esportare tutto da Impostazioni > Backup e dati > Backup globale. Eventuali copie residue nei sistemi di Google vengono rimosse nei tempi previsti da Firebase. Uscire dall\'account non cancella i dati; disinstallando l\'app vengono rimossi i dati salvati sul dispositivo, comprese le note audio. Puoi anche chiedere la cancellazione scrivendo a {email}.'**
   String policy_section_retention_text_clear(String email);
+
+  /// No description provided for @calendarsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari'**
+  String get calendarsTitle;
+
+  /// No description provided for @calendarsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun calendario importato.'**
+  String get calendarsEmpty;
+
+  /// No description provided for @calendarsImportedDefaultName.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario importato'**
+  String get calendarsImportedDefaultName;
+
+  /// No description provided for @calendarsEventCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessun evento} =1{1 evento} other{{count} eventi}}'**
+  String calendarsEventCount(int count);
+
+  /// No description provided for @calendarsRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi calendario'**
+  String get calendarsRemove;
+
+  /// No description provided for @calendarsRemoveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere il calendario?'**
+  String get calendarsRemoveTitle;
+
+  /// No description provided for @calendarsRemoveMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{«{name}» verrà tolto dall\'elenco dei calendari.} =1{«{name}» e il suo evento verranno eliminati definitivamente.} other{«{name}» e i suoi {count} eventi verranno eliminati definitivamente.}}'**
+  String calendarsRemoveMessage(String name, int count);
 }
 
 class _AppLocalizationsDelegate

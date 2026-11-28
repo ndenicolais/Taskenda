@@ -1,0 +1,76 @@
+// Taskenda — Copyright © 2026 Nicola De Nicolais — All Rights Reserved.
+// Licensed under a source-available, non-commercial license. See LICENSE.
+//
+// Commercial use, including publishing or monetizing on any app store,
+// requires explicit written permission from the copyright holder.
+//
+// Author: Nicola De Nicolais
+// Contact: ndn21dev@gmail.com
+// GitHub: https://github.com/ndenicolais
+
+import 'dart:convert';
+
+/// A calendar imported from an ICS file: its events carry [id] as
+/// `CalendarEventModel.calendarId`, so it can be hidden from the calendar
+/// views ([visible]) or removed with all its events.
+class ImportedCalendar {
+  const ImportedCalendar({
+    required this.id,
+    required this.name,
+    this.visible = true,
+    required this.importedAt,
+  });
+
+  final String id;
+  final String name;
+  final bool visible;
+  final DateTime importedAt;
+
+  ImportedCalendar copyWith({bool? visible}) => ImportedCalendar(
+    id: id,
+    name: name,
+    visible: visible ?? this.visible,
+    importedAt: importedAt,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'visible': visible,
+    'importedAt': importedAt.toIso8601String(),
+  };
+
+  /// Null when [json] is not a valid calendar.
+  static ImportedCalendar? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'];
+    final name = json['name'];
+    if (id is! String || id.isEmpty || name is! String) return null;
+    return ImportedCalendar(
+      id: id,
+      name: name,
+      visible: json['visible'] as bool? ?? true,
+      importedAt:
+          DateTime.tryParse(json['importedAt'] as String? ?? '') ??
+          DateTime(2000),
+    );
+  }
+
+  static String listToJson(List<ImportedCalendar> calendars) =>
+      jsonEncode([for (final c in calendars) c.toJson()]);
+
+  /// The calendars in [raw]; invalid entries are skipped, null when [raw]
+  /// is not a JSON list.
+  static List<ImportedCalendar>? listFromJson(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return null;
+      return [
+        for (final e in decoded)
+          if (fromJson(e) case final c?) c,
+      ];
+    } on FormatException {
+      return null;
+    }
+  }
+}
