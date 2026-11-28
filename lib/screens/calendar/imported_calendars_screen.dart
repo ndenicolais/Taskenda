@@ -17,25 +17,17 @@ import '../../providers/calendar_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../providers/imported_calendars_provider.dart';
 import '../../theme/app_spacing.dart';
+import '../../widgets/nav_scaffold.dart';
 import '../../widgets/shared/app_dialogs.dart';
+import '../../widgets/shared/empty_state.dart';
 import '../../widgets/shared/error_feedback.dart';
 import '../../widgets/style_editor/color_picker_widget.dart';
 
-/// The calendars imported from ICS files: each can be shown or hidden in
-/// the calendar views, renamed, colored, or removed together with its
-/// events; a new one can be imported from an `.ics` file.
-Future<void> showImportedCalendarsSheet(BuildContext context) =>
-    showAppSheet<void>(
-      context,
-      isScrollControlled: true,
-      builder: (_) => _ImportedCalendarsSheet(hostContext: context),
-    );
-
-class _ImportedCalendarsSheet extends ConsumerWidget {
-  const _ImportedCalendarsSheet({required this.hostContext});
-
-  /// Outlives the tiles: a failed removal is reported there.
-  final BuildContext hostContext;
+/// Drawer section "Calendars": the calendars imported from ICS files. Each
+/// can be shown or hidden in the calendar views, renamed, colored, or
+/// removed together with its events; the FAB imports a new `.ics` file.
+class ImportedCalendarsScreen extends ConsumerWidget {
+  const ImportedCalendarsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,55 +37,33 @@ class _ImportedCalendarsSheet extends ConsumerWidget {
       final id = e.calendarId;
       if (id != null) counts[id] = (counts[id] ?? 0) + 1;
     }
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+    return NavScaffold(
+      section: DrawerSection.calendars,
+      titleWidget: Text(context.l10n.calendarsTitle),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => importIcsFromFile(context, ref),
+        icon: const Icon(Icons.file_upload_outlined),
+        label: Text(context.l10n.settingsImportIcs),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: Text(
-              context.l10n.calendarsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          if (calendars.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(context.l10n.calendarsEmpty),
-            )
-          else
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
+      body:
+          calendars.isEmpty
+              ? EmptyState(
+                icon: Icons.layers_outlined,
+                message: context.l10n.calendarsEmpty,
+                iconSize: 64,
+              )
+              : ListView(
+                // Room for the FAB under the last calendar.
+                padding: const EdgeInsets.only(bottom: 88),
                 children: [
                   for (final c in calendars)
                     _CalendarTile(
                       calendar: c,
                       count: counts[c.id] ?? 0,
-                      hostContext: hostContext,
+                      hostContext: context,
                     ),
                 ],
               ),
-            ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.file_upload_outlined),
-            title: Text(context.l10n.settingsImportIcs),
-            // The SnackBar shows on the calendar screen, under the sheet.
-            onTap: () => importIcsFromFile(hostContext, ref),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-      ),
     );
   }
 }

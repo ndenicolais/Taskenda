@@ -28,7 +28,6 @@ import 'calendar_search_bar.dart';
 import 'calendar_search_results_view.dart';
 import 'calendar_selection.dart';
 import 'calendar_year_view.dart';
-import 'imported_calendars_sheet.dart';
 
 // ── Main widget ───────────────────────────────────────────────────────────────
 
@@ -289,11 +288,6 @@ class _CalendarWorkspaceViewState extends ConsumerState<CalendarWorkspaceView> {
               showTasks
                   ? context.l10n.calendarHideTasks
                   : context.l10n.calendarShowTasks,
-        ),
-        IconButton(
-          icon: const Icon(Icons.layers_outlined),
-          onPressed: () => showImportedCalendarsSheet(context),
-          tooltip: context.l10n.calendarsTitle,
         ),
         if (!isSearching) ...[
           IconButton(

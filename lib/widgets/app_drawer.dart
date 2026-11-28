@@ -21,6 +21,7 @@ enum DrawerSection {
   home,
   tasks,
   calendar,
+  calendars,
   labels,
   archive,
   shared,
@@ -133,6 +134,17 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     DrawerSection.calendar,
                     AppRoutes.calendar,
+                  ),
+            ),
+            _DrawerItem(
+              icon: Icons.layers_outlined,
+              label: context.l10n.calendarsTitle,
+              selected: currentSection == DrawerSection.calendars,
+              onTap:
+                  () => _navigateTo(
+                    context,
+                    DrawerSection.calendars,
+                    AppRoutes.calendars,
                   ),
             ),
             _DrawerItem(

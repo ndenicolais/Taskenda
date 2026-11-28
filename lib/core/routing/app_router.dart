@@ -18,6 +18,7 @@ import '../../screens/calendar/calendar_event_details_screen.dart';
 import '../../screens/calendar/holiday_sheet.dart';
 import '../../screens/calendar/calendar_event_editor_screen.dart';
 import '../../screens/calendar/calendar_screen.dart';
+import '../../screens/calendar/imported_calendars_screen.dart';
 import '../../screens/export_screen.dart';
 import '../../screens/info_screen.dart';
 import '../../screens/label_notes_screen.dart';
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
   // Drawer sections.
   static const tasks = '/tasks';
   static const calendar = '/calendar';
+  static const calendars = '/calendars';
   static const labels = '/labels';
   static const archive = '/archive';
   static const shared = '/shared';
@@ -120,6 +122,7 @@ abstract final class AppRouter {
   static const sectionRoutes = {
     AppRoutes.tasks,
     AppRoutes.calendar,
+    AppRoutes.calendars,
     AppRoutes.labels,
     AppRoutes.archive,
     AppRoutes.shared,
@@ -178,6 +181,7 @@ abstract final class AppRouter {
     return switch (settings.name) {
       AppRoutes.tasks => (_) => const TasksScreen(),
       AppRoutes.calendar => (_) => const CalendarWorkspaceView(),
+      AppRoutes.calendars => (_) => const ImportedCalendarsScreen(),
       AppRoutes.labels => (_) => const LabelsScreen(),
       AppRoutes.archive => (_) => const ArchiveScreen(),
       AppRoutes.shared => (_) => const SharedScreen(),

@@ -173,6 +173,7 @@ class _AppNavRail extends StatelessWidget {
   // Order must match the NavigationRailDestination list below.
   static const _railSections = [
     DrawerSection.calendar,
+    DrawerSection.calendars,
     DrawerSection.tasks,
     DrawerSection.home,
     DrawerSection.labels,
@@ -184,6 +185,7 @@ class _AppNavRail extends StatelessWidget {
   ];
   static const _railRoutes = <String?>[
     AppRoutes.calendar,
+    AppRoutes.calendars,
     AppRoutes.tasks,
     null, // 2: home
     AppRoutes.labels,
@@ -217,6 +219,11 @@ class _AppNavRail extends StatelessWidget {
           icon: const Icon(Icons.calendar_today_outlined),
           selectedIcon: const Icon(Icons.calendar_today),
           label: Text(context.l10n.navCalendar),
+        ),
+        NavigationRailDestination(
+          icon: const Icon(Icons.layers_outlined),
+          selectedIcon: const Icon(Icons.layers),
+          label: Text(context.l10n.calendarsTitle),
         ),
         NavigationRailDestination(
           icon: const Icon(Icons.check_circle_outline),

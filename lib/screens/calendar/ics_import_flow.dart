@@ -18,7 +18,7 @@ import '../../widgets/shared/error_feedback.dart';
 /// Lets the user pick an `.ics` file and imports its events into an
 /// imported calendar (see `DataActions.importIcs`), then reports the result
 /// in a SnackBar on [context] (from Settings › Backup and data and from the
-/// Calendars sheet).
+/// Calendars section).
 Future<void> importIcsFromFile(BuildContext context, WidgetRef ref) async {
   final content = await DataExportService.pickIcsContent();
   if (content == null || !context.mounted) return;
