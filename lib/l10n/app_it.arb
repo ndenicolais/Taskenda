@@ -1043,5 +1043,9 @@
   "calendarsRemove": "Rimuovi calendario",
   "calendarsRemoveTitle": "Rimuovere il calendario?",
   "calendarsRemoveMessage": "{count, plural, =0{«{name}» verrà tolto dall'elenco dei calendari.} =1{«{name}» e il suo evento verranno eliminati definitivamente.} other{«{name}» e i suoi {count} eventi verranno eliminati definitivamente.}}",
-  "@calendarsRemoveMessage": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
+  "@calendarsRemoveMessage": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "calendarsRename": "Rinomina",
+  "calendarsRenameTitle": "Rinomina calendario",
+  "calendarsNameHint": "Nome del calendario",
+  "calendarsOptions": "Opzioni del calendario"
 }

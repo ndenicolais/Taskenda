@@ -2738,4 +2738,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get calendarsRename => 'Rename';
+
+  @override
+  String get calendarsRenameTitle => 'Rename calendar';
+
+  @override
+  String get calendarsNameHint => 'Calendar name';
+
+  @override
+  String get calendarsOptions => 'Calendar options';
 }

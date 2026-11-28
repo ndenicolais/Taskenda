@@ -826,5 +826,9 @@
   "calendarsEventCount": "{count, plural, =0{No events} =1{1 event} other{{count} events}}",
   "calendarsRemove": "Remove calendar",
   "calendarsRemoveTitle": "Remove the calendar?",
-  "calendarsRemoveMessage": "{count, plural, =0{“{name}” will be removed from the list of calendars.} =1{“{name}” and its event will be permanently deleted.} other{“{name}” and its {count} events will be permanently deleted.}}"
+  "calendarsRemoveMessage": "{count, plural, =0{“{name}” will be removed from the list of calendars.} =1{“{name}” and its event will be permanently deleted.} other{“{name}” and its {count} events will be permanently deleted.}}",
+  "calendarsRename": "Rename",
+  "calendarsRenameTitle": "Rename calendar",
+  "calendarsNameHint": "Calendar name",
+  "calendarsOptions": "Calendar options"
 }

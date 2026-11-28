@@ -4681,6 +4681,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =0{«{name}» verrà tolto dall\'elenco dei calendari.} =1{«{name}» e il suo evento verranno eliminati definitivamente.} other{«{name}» e i suoi {count} eventi verranno eliminati definitivamente.}}'**
   String calendarsRemoveMessage(String name, int count);
+
+  /// No description provided for @calendarsRename.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get calendarsRename;
+
+  /// No description provided for @calendarsRenameTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina calendario'**
+  String get calendarsRenameTitle;
+
+  /// No description provided for @calendarsNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del calendario'**
+  String get calendarsNameHint;
+
+  /// No description provided for @calendarsOptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni del calendario'**
+  String get calendarsOptions;
 }
 
 class _AppLocalizationsDelegate

@@ -19,7 +19,7 @@ import '../../widgets/shared/app_dialogs.dart';
 import '../../widgets/shared/error_feedback.dart';
 
 /// The calendars imported from ICS files: each can be shown or hidden in
-/// the calendar views, or removed together with its events.
+/// the calendar views, renamed, or removed together with its events.
 Future<void> showImportedCalendarsSheet(BuildContext context) =>
     showAppSheet<void>(
       context,
@@ -98,6 +98,19 @@ class _CalendarTile extends ConsumerWidget {
   final int count;
   final BuildContext hostContext;
 
+  Future<void> _rename(BuildContext context, WidgetRef ref) async {
+    final name = await showAppTextInputDialog(
+      context,
+      title: context.l10n.calendarsRenameTitle,
+      hintText: context.l10n.calendarsNameHint,
+      confirmLabel: context.l10n.commonSave,
+      initialValue: calendar.name,
+      textCapitalization: TextCapitalization.sentences,
+    );
+    if (name == null || !context.mounted) return;
+    ref.read(importedCalendarsProvider.notifier).rename(calendar.id, name);
+  }
+
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final confirmed = await showAppConfirmDialog(
       context,
@@ -124,10 +137,29 @@ class _CalendarTile extends ConsumerWidget {
               .setVisible(calendar.id, v ?? true),
       title: Text(calendar.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(context.l10n.calendarsEventCount(count)),
-      secondary: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        tooltip: context.l10n.calendarsRemove,
-        onPressed: () => _remove(context, ref),
+      secondary: PopupMenuButton<bool>(
+        tooltip: context.l10n.calendarsOptions,
+        onSelected:
+            (rename) => rename ? _rename(context, ref) : _remove(context, ref),
+        itemBuilder:
+            (ctx) => [
+              PopupMenuItem(
+                value: true,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(ctx.l10n.calendarsRename),
+                ),
+              ),
+              PopupMenuItem(
+                value: false,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.delete_outline),
+                  title: Text(ctx.l10n.calendarsRemove),
+                ),
+              ),
+            ],
       ),
     );
   }

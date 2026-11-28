@@ -13,14 +13,27 @@ void main() {
       visible: false,
       importedAt: DateTime(2026, 11, 28),
     );
-    final restored = ImportedCalendar.listFromJson(
-      ImportedCalendar.listToJson([c]).replaceFirst('[', '[{"name":1},'),
-    )!;
+    final restored =
+        ImportedCalendar.listFromJson(
+          ImportedCalendar.listToJson([c]).replaceFirst('[', '[{"name":1},'),
+        )!;
     expect(restored, hasLength(1));
     expect(restored.single.id, 'a');
     expect(restored.single.name, 'Motordule');
     expect(restored.single.visible, isFalse);
     expect(ImportedCalendar.listFromJson('not json'), isNull);
+  });
+
+  test('a renamed calendar keeps the name it was imported under', () {
+    final c = ImportedCalendar(
+      id: 'a',
+      name: 'Motordule',
+      importedAt: DateTime(2026),
+    ).copyWith(name: 'MotoGP');
+    final restored =
+        ImportedCalendar.listFromJson(ImportedCalendar.listToJson([c]))!.single;
+    expect(restored.name, 'MotoGP');
+    expect(restored.sourceName, 'Motordule');
   });
 
   test('CalendarEventModel keeps calendarId through JSON and copyWith', () {

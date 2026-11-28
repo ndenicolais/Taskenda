@@ -51,12 +51,13 @@ class ImportedCalendarsNotifier extends Notifier<List<ImportedCalendar>> {
         );
   }
 
-  /// The calendar named [name] (case-insensitive), so importing the same
-  /// file again adds to it; a new, visible one if there is none.
+  /// The calendar imported under [name] (case-insensitive, even if renamed
+  /// since), so importing the same file again adds to it; a new, visible
+  /// one if there is none.
   ImportedCalendar obtain(String name) {
     final key = name.trim().toLowerCase();
     for (final c in state) {
-      if (c.name.trim().toLowerCase() == key) return c;
+      if (c.sourceName.trim().toLowerCase() == key) return c;
     }
     final created = ImportedCalendar(
       id: const Uuid().v4(),
@@ -65,6 +66,13 @@ class ImportedCalendarsNotifier extends Notifier<List<ImportedCalendar>> {
     );
     _set([...state, created]);
     return created;
+  }
+
+  /// Renames the calendar; an empty [name] changes nothing.
+  void rename(String id, String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    _set([for (final c in state) c.id == id ? c.copyWith(name: trimmed) : c]);
   }
 
   void setVisible(String id, bool visible) => _set([

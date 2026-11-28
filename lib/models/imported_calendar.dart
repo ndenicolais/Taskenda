@@ -12,23 +12,31 @@ import 'dart:convert';
 
 /// A calendar imported from an ICS file: its events carry [id] as
 /// `CalendarEventModel.calendarId`, so it can be hidden from the calendar
-/// views ([visible]) or removed with all its events.
+/// views ([visible]), renamed or removed with all its events.
 class ImportedCalendar {
   const ImportedCalendar({
     required this.id,
     required this.name,
+    String? sourceName,
     this.visible = true,
     required this.importedAt,
-  });
+  }) : sourceName = sourceName ?? name;
 
   final String id;
+
+  /// Shown in the app; the user can rename it.
   final String name;
+
+  /// The name the file gave it (`X-WR-CALNAME`), kept when renamed so the
+  /// same file imported again still adds to this calendar.
+  final String sourceName;
   final bool visible;
   final DateTime importedAt;
 
-  ImportedCalendar copyWith({bool? visible}) => ImportedCalendar(
+  ImportedCalendar copyWith({String? name, bool? visible}) => ImportedCalendar(
     id: id,
-    name: name,
+    name: name ?? this.name,
+    sourceName: sourceName,
     visible: visible ?? this.visible,
     importedAt: importedAt,
   );
@@ -36,6 +44,7 @@ class ImportedCalendar {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    if (sourceName != name) 'sourceName': sourceName,
     'visible': visible,
     'importedAt': importedAt.toIso8601String(),
   };
@@ -49,6 +58,7 @@ class ImportedCalendar {
     return ImportedCalendar(
       id: id,
       name: name,
+      sourceName: json['sourceName'] as String?,
       visible: json['visible'] as bool? ?? true,
       importedAt:
           DateTime.tryParse(json['importedAt'] as String? ?? '') ??
