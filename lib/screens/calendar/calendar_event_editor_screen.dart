@@ -18,6 +18,7 @@ import '../../models/calendar_model.dart';
 import '../../models/event_template.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calendar_provider.dart';
+import '../../providers/imported_calendars_provider.dart';
 import '../../providers/settings/ui_provider.dart';
 import '../../theme/app_font_sizes.dart';
 import '../../theme/app_spacing.dart';
@@ -269,13 +270,16 @@ class _CalendarEventEditorScreenState
     // An occurrence stays shown as such; what was saved is its new baseline.
     setState(() => _event = edited);
     if (_occurrenceStart != null) _occurrenceBaseline = _contentKey(edited);
-    NotificationService.instance
-        .scheduleEventAlerts(
-          updated,
-          allDayMinutes: ref.read(defaultAlertTimeProvider),
-          dayBeforeMinutes: ref.read(dayBeforeAlertTimeProvider),
-        )
-        .ignore();
+    // A hidden imported calendar sends no alerts.
+    if (!ref.read(hiddenCalendarIdsProvider).contains(updated.calendarId)) {
+      NotificationService.instance
+          .scheduleEventAlerts(
+            updated,
+            allDayMinutes: ref.read(defaultAlertTimeProvider),
+            dayBeforeMinutes: ref.read(dayBeforeAlertTimeProvider),
+          )
+          .ignore();
+    }
   }
 
   void _openDateTimePicker() async {

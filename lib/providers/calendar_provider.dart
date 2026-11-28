@@ -203,7 +203,8 @@ class CalendarNotifier extends Notifier<List<CalendarEventModel>>
   Future<void> leaveEvent(String eventId) => permanentlyDelete(eventId);
 
   /// Keeps the alerts of [event] in line with its state: cancelled while it
-  /// is in the trash or once [removed], rescheduled when restored
+  /// is in the trash, in a hidden imported calendar or once [removed],
+  /// rescheduled when restored
   /// (`scheduleEventAlerts` cancels first and skips trashed events). Not
   /// awaited by the callers: offline the Firestore write never completes,
   /// and the notifications must change right away.
@@ -214,7 +215,8 @@ class CalendarNotifier extends Notifier<List<CalendarEventModel>>
     if (kIsWeb) return;
     try {
       final notifications = ref.read(notificationServiceProvider);
-      if (removed) {
+      if (removed ||
+          ref.read(hiddenCalendarIdsProvider).contains(event.calendarId)) {
         await notifications.cancelEventAlerts(event.id);
         return;
       }

@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/notification_service.dart';
 import 'calendar_provider.dart';
+import 'imported_calendars_provider.dart';
 import 'notes_provider.dart';
 import 'settings/ui_provider.dart';
 import 'tasks_provider.dart';
@@ -33,8 +34,8 @@ class RemindersActions {
 
   /// Rebuilds the notifications scheduled on this device from the signed-in
   /// user's data: cancels them all, then schedules the future reminders of
-  /// notes and alerts of events not in the trash, and the due times of open
-  /// tasks.
+  /// notes and alerts of events not in the trash (nor in a hidden imported
+  /// calendar), and the due times of open tasks.
   ///
   /// Reminders are scheduled locally when an item is edited, so without this
   /// a new sign-in (or a second device, or a reinstall) would have none.
@@ -63,6 +64,7 @@ class RemindersActions {
       final notifications = _notifications;
       final allDayMinutes = _ref.read(defaultAlertTimeProvider);
       final dayBeforeMinutes = _ref.read(dayBeforeAlertTimeProvider);
+      final hidden = _ref.read(hiddenCalendarIdsProvider);
       await notifications.cancelAllNotifications();
       // Nothing is scheduled any more: no per-event cancels needed.
       const nonePending = <int>{};
@@ -74,7 +76,7 @@ class RemindersActions {
           if (task.deletedAt == null && !task.isCompleted)
             notifications.scheduleTaskReminder(task, askPermission: false),
         for (final event in _ref.read(calendarProvider))
-          if (event.deletedAt == null)
+          if (event.deletedAt == null && !hidden.contains(event.calendarId))
             // Also moves the window of recurring alerts forward.
             notifications.scheduleEventAlerts(
               event,
@@ -111,9 +113,12 @@ class RemindersActions {
       final dayBeforeMinutes = _ref.read(dayBeforeAlertTimeProvider);
       // Read once for all the events, instead of once per event.
       final pending = await notifications.pendingIds();
+      final hidden = _ref.read(hiddenCalendarIdsProvider);
       await Future.wait([
         for (final event in _ref.read(calendarProvider))
-          if (event.deletedAt == null && event.isAllDay)
+          if (event.deletedAt == null &&
+              event.isAllDay &&
+              !hidden.contains(event.calendarId))
             notifications.scheduleEventAlerts(
               event,
               allDayMinutes: allDayMinutes,

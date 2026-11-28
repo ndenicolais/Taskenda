@@ -19,7 +19,8 @@ const _kImportedCalendarsKey = 'imported_calendars';
 
 /// The calendars imported from ICS files, in import order, saved as JSON in
 /// SharedPreferences and synced with the account as a preference
-/// (`importedCalendars`).
+/// (`importedCalendars`). A hidden calendar sends no alerts: they are
+/// rescheduled whenever the hidden ones change (here or from the account).
 class ImportedCalendarsNotifier extends Notifier<List<ImportedCalendar>> {
   @override
   List<ImportedCalendar> build() {
@@ -32,7 +33,16 @@ class ImportedCalendarsNotifier extends Notifier<List<ImportedCalendar>> {
   }
 
   void _set(List<ImportedCalendar> calendars) {
+    Set<String> hidden(List<ImportedCalendar> list) => {
+      for (final c in list)
+        if (!c.visible) c.id,
+    };
+    final before = hidden(state);
     state = List.unmodifiable(calendars);
+    final after = hidden(state);
+    if (before.length != after.length || !before.containsAll(after)) {
+      ref.read(remindersActionsProvider).resync().ignore();
+    }
     ref
         .read(sharedPreferencesProvider)
         .setString(
