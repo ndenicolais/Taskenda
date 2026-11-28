@@ -50,6 +50,14 @@ const TEXTS = {
 // Same as NotificationService.sharedChannelId in the app.
 const CHANNEL_ID = "taskenda_shared_notes";
 
+// How long FCM keeps a message for a device that is offline. Without it
+// the default is the maximum, 4 weeks: a phone left off for days would get
+// the whole backlog when turned on again, also for items that no longer
+// exist (and past 100 pending messages per device FCM drops them all).
+// A share is news only for a short while: after 1 day the item is in the
+// app anyway. No collapseKey per item: FCM keeps at most 4 per device.
+const NOTIFICATION_TTL_SECONDS = 24 * 60 * 60;
+
 // FCM errors meaning the token will never work again.
 const DEAD_TOKEN_ERRORS = new Set([
   "messaging/registration-token-not-registered",
@@ -91,6 +99,7 @@ async function notifyNewCollaborators(collection, event) {
         data: {type: kind, id: itemId},
         android: {
           priority: "high",
+          ttl: NOTIFICATION_TTL_SECONDS * 1000, // Admin SDK: milliseconds
           notification: {channelId: CHANNEL_ID, icon: "ic_notification"},
         },
       });
