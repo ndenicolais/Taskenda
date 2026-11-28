@@ -15,6 +15,7 @@ import '../../providers/settings/backup_provider.dart';
 import '../../providers/settings/backup_restore.dart' show FullBackupData;
 import '../../providers/settings/data_actions.dart';
 import '../../theme/app_spacing.dart';
+import '../calendar/ics_import_flow.dart';
 import '../../utils/backup_service.dart' show BackupFrequency;
 import '../../utils/data_export_service.dart';
 import '../../widgets/shared/app_dialogs.dart';
@@ -339,26 +340,8 @@ class _BackupDataScreenState extends ConsumerState<BackupDataScreen> {
     );
   }
 
-  Future<void> _importIcsFile(BuildContext context) async {
-    final content = await DataExportService.pickIcsContent();
-    if (content == null) return;
-    if (!context.mounted) return;
-
-    final result = _actions.importIcs(content);
-    if (result.count == 0) {
-      _showSnack(context, context.l10n.settingsNoEventsInFile);
-      return;
-    }
-    notifyOnError(result.saved, context);
-    final imported = context.l10n.settingsIcsImported(result.count);
-    _showSnack(
-      context,
-      result.approximated == 0
-          ? imported
-          : '$imported ${context.l10n.settingsIcsApproximated(result.approximated)}',
-      seconds: result.approximated == 0 ? 3 : 8,
-    );
-  }
+  Future<void> _importIcsFile(BuildContext context) =>
+      importIcsFromFile(context, ref);
 
   String _getFrequencyLabel(BackupFrequency frequency) {
     final l10n = context.l10n;

@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'ics_import_flow.dart';
 import '../../l10n/l10n.dart';
 import '../../models/imported_calendar.dart';
 import '../../providers/calendar_provider.dart';
@@ -22,7 +23,7 @@ import '../../widgets/style_editor/color_picker_widget.dart';
 
 /// The calendars imported from ICS files: each can be shown or hidden in
 /// the calendar views, renamed, colored, or removed together with its
-/// events.
+/// events; a new one can be imported from an `.ics` file.
 Future<void> showImportedCalendarsSheet(BuildContext context) =>
     showAppSheet<void>(
       context,
@@ -83,6 +84,13 @@ class _ImportedCalendarsSheet extends ConsumerWidget {
                 ],
               ),
             ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.file_upload_outlined),
+            title: Text(context.l10n.settingsImportIcs),
+            // The SnackBar shows on the calendar screen, under the sheet.
+            onTap: () => importIcsFromFile(hostContext, ref),
+          ),
           const SizedBox(height: AppSpacing.sm),
         ],
       ),
