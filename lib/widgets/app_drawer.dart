@@ -137,17 +137,6 @@ class AppDrawer extends ConsumerWidget {
                   ),
             ),
             _DrawerItem(
-              icon: Icons.layers_outlined,
-              label: context.l10n.calendarsTitle,
-              selected: currentSection == DrawerSection.calendars,
-              onTap:
-                  () => _navigateTo(
-                    context,
-                    DrawerSection.calendars,
-                    AppRoutes.calendars,
-                  ),
-            ),
-            _DrawerItem(
               icon: Icons.check_circle_outline,
               label: context.l10n.navTasks,
               selected: currentSection == DrawerSection.tasks,
@@ -173,6 +162,17 @@ class AppDrawer extends ConsumerWidget {
                     context,
                     DrawerSection.labels,
                     AppRoutes.labels,
+                  ),
+            ),
+            _DrawerItem(
+              icon: Icons.layers_outlined,
+              label: context.l10n.calendarsTitle,
+              selected: currentSection == DrawerSection.calendars,
+              onTap:
+                  () => _navigateTo(
+                    context,
+                    DrawerSection.calendars,
+                    AppRoutes.calendars,
                   ),
             ),
             _DrawerItem(
