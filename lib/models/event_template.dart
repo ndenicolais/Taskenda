@@ -15,12 +15,13 @@ import 'package:uuid/uuid.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import 'calendar_model.dart';
+import 'event_icon.dart';
 import 'event_texture.dart';
 
 /// A ready-made event (e.g. "Dinner" at 20:30 for two hours), customized
 /// in Settings and offered in the editor of a new event: picking it fills
 /// the title, times, place, description and the look of the card
-/// (background color and texture).
+/// (background color, texture and icon).
 class EventTemplate {
   EventTemplate({
     String? id,
@@ -33,6 +34,7 @@ class EventTemplate {
     this.description = '',
     this.color,
     this.texture,
+    this.icon,
   }) : id = id ?? const Uuid().v4();
 
   final String id;
@@ -57,6 +59,9 @@ class EventTemplate {
   /// Card texture; null keeps the one of the kind (stripes / dots).
   final EventTexture? texture;
 
+  /// Card icon; null keeps the generic one.
+  final EventIcon? icon;
+
   EventTemplate copyWith({
     String? name,
     String? emoji,
@@ -70,6 +75,8 @@ class EventTemplate {
     bool clearColor = false,
     EventTexture? texture,
     bool clearTexture = false,
+    EventIcon? icon,
+    bool clearIcon = false,
   }) => EventTemplate(
     id: id,
     name: name ?? this.name,
@@ -81,6 +88,7 @@ class EventTemplate {
     description: description ?? this.description,
     color: clearColor ? null : color ?? this.color,
     texture: clearTexture ? null : texture ?? this.texture,
+    icon: clearIcon ? null : icon ?? this.icon,
   );
 
   /// [event] (a new one) filled in from this template, on the same day.
@@ -118,6 +126,8 @@ class EventTemplate {
       clearColor: color == null,
       texture: texture,
       clearTexture: texture == null,
+      icon: icon,
+      clearIcon: icon == null,
       alertMinutesBefore:
           !isAllDay && event.isAllDay ? timedAlertMinutes : null,
     );
@@ -134,6 +144,7 @@ class EventTemplate {
     if (description.isNotEmpty) 'description': description,
     if (color != null) 'color': color!.toARGB32(),
     if (texture != null) 'texture': texture!.name,
+    if (icon != null) 'icon': icon!.name,
   };
 
   /// Null when [json] is not a valid template.
@@ -159,6 +170,7 @@ class EventTemplate {
           json['description'] is String ? json['description'] as String : '',
       color: color is int ? AppColors.fromStored(color) : null,
       texture: EventTexture.fromName(json['texture']),
+      icon: EventIcon.fromName(json['icon']),
     );
   }
 

@@ -15,6 +15,7 @@ import '../../models/calendar_model.dart';
 import '../../models/event_template.dart';
 import '../calendar/calendar_event_style.dart';
 import '../calendar/calendar_event_tile.dart';
+import '../calendar/event_icon_picker.dart';
 import '../calendar/event_texture_picker.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -146,6 +147,18 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
               picked.$1 == null
                   ? _t.copyWith(clearTexture: true)
                   : _t.copyWith(texture: picked.$1),
+    );
+  }
+
+  Future<void> _pickIcon() async {
+    final picked = await showEventIconPicker(context, sample: _sample());
+    if (picked == null || !mounted) return;
+    setState(
+      () =>
+          _t =
+              picked.$1 == null
+                  ? _t.copyWith(clearIcon: true)
+                  : _t.copyWith(icon: picked.$1),
     );
   }
 
@@ -368,6 +381,13 @@ class _EventTemplateSheetState extends State<_EventTemplateSheet> {
               title: Text(l10n.eventTexture),
               subtitle: Text(eventTextureLabel(l10n, _t.texture)),
               onTap: _pickTexture,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(eventIconData(_t.icon ?? EventIcon.event)),
+              title: Text(l10n.eventIcon),
+              subtitle: Text(eventIconLabel(l10n, _t.icon)),
+              onTap: _pickIcon,
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(

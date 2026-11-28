@@ -1197,6 +1197,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTextureWaves => 'Waves';
 
   @override
+  String get eventIcon => 'Icon';
+
+  @override
+  String get eventIconDefault => 'Default';
+
+  @override
+  String get eventIconDefaultHint => 'Default: the calendar icon.';
+
+  @override
+  String get eventIconEvent => 'Event';
+
+  @override
+  String get eventIconWork => 'Work';
+
+  @override
+  String get eventIconMeeting => 'Meeting';
+
+  @override
+  String get eventIconCall => 'Call';
+
+  @override
+  String get eventIconSchool => 'School';
+
+  @override
+  String get eventIconStudy => 'Study';
+
+  @override
+  String get eventIconSport => 'Sport';
+
+  @override
+  String get eventIconHealth => 'Health';
+
+  @override
+  String get eventIconTravel => 'Travel';
+
+  @override
+  String get eventIconCar => 'Car';
+
+  @override
+  String get eventIconRestaurant => 'Restaurant';
+
+  @override
+  String get eventIconCoffee => 'Coffee';
+
+  @override
+  String get eventIconShopping => 'Shopping';
+
+  @override
+  String get eventIconParty => 'Party';
+
+  @override
+  String get eventIconGift => 'Gift';
+
+  @override
+  String get eventIconMusic => 'Music';
+
+  @override
+  String get eventIconMovie => 'Movies';
+
+  @override
+  String get eventIconHome => 'Home';
+
+  @override
+  String get eventIconPet => 'Pets';
+
+  @override
+  String get eventIconMoney => 'Payments';
+
+  @override
+  String get eventIconBeach => 'Beach';
+
+  @override
+  String get eventIconNature => 'Nature';
+
+  @override
+  String get eventIconStar => 'Important';
+
+  @override
+  String get eventIconHeart => 'Favorite';
+
+  @override
   String get settingsEventAlertOffset => 'Event alert';
 
   @override

@@ -10,10 +10,41 @@
 
 import 'package:flutter/material.dart';
 import '../../models/calendar_model.dart';
+import '../../models/event_icon.dart';
 import '../../theme/app_colors.dart';
 import 'calendar_event_texture.dart';
 
 export 'calendar_event_texture.dart' show EventTexture, EventTexturePainter;
+export '../../models/event_icon.dart' show EventIcon;
+
+/// Glyph of an [EventIcon]; [EventIcon.event] is also the default of an
+/// event without an icon of its own.
+IconData eventIconData(EventIcon icon) => switch (icon) {
+  EventIcon.event => Icons.event,
+  EventIcon.work => Icons.work,
+  EventIcon.meeting => Icons.groups,
+  EventIcon.call => Icons.call,
+  EventIcon.school => Icons.school,
+  EventIcon.study => Icons.menu_book,
+  EventIcon.sport => Icons.fitness_center,
+  EventIcon.health => Icons.local_hospital,
+  EventIcon.travel => Icons.flight,
+  EventIcon.car => Icons.directions_car,
+  EventIcon.restaurant => Icons.restaurant,
+  EventIcon.coffee => Icons.local_cafe,
+  EventIcon.shopping => Icons.shopping_cart,
+  EventIcon.party => Icons.celebration,
+  EventIcon.gift => Icons.card_giftcard,
+  EventIcon.music => Icons.music_note,
+  EventIcon.movie => Icons.movie,
+  EventIcon.home => Icons.home,
+  EventIcon.pet => Icons.pets,
+  EventIcon.money => Icons.payments,
+  EventIcon.beach => Icons.beach_access,
+  EventIcon.nature => Icons.park,
+  EventIcon.star => Icons.star,
+  EventIcon.heart => Icons.favorite,
+};
 
 /// Colors and icon of a calendar entry, shared by every calendar view so the
 /// same kind of entry always looks the same (list cards, month and week chips).
@@ -89,7 +120,8 @@ final _Swatch _holidaySwatch = _category(AppColors.coral);
 /// title ([autoEventSwatchIndex]: the same title, the same color) and a
 /// [EventTexture] by kind. An event with a [CalendarEventModel.color] or
 /// [CalendarEventModel.texture] uses that one instead (birthdays and name days keep their icon and festive
-/// gradient).
+/// gradient). Their icon is the event's [CalendarEventModel.icon], else the
+/// generic [EventIcon.event].
 CalendarItemStyle calendarItemStyle(
   CalendarEventModel item,
   ColorScheme colorScheme,
@@ -138,7 +170,7 @@ CalendarItemStyle calendarItemStyle(
   return _style(
     custom != null ? _customSwatch(custom) : _autoSwatch(item),
     isDark,
-    null,
+    eventIconData(item.icon ?? EventIcon.event),
     texture: texture == EventTexture.none ? null : texture,
   );
 }

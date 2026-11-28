@@ -21,6 +21,7 @@ import '../../widgets/style_editor/color_picker_widget.dart';
 import 'calendar_event_style.dart';
 import 'calendar_event_tile.dart';
 import 'event_alert_picker.dart';
+import 'event_icon_picker.dart';
 import 'event_texture_picker.dart';
 import 'recurrence_picker.dart';
 
@@ -237,6 +238,23 @@ class CalendarEventDetailsSection extends StatelessWidget {
                 picked.$1 == null
                     ? event.copyWith(clearTexture: true)
                     : event.copyWith(texture: picked.$1),
+              );
+            },
+          ),
+        // Birthdays and name days keep their own icon (cake, sparkles).
+        if (!event.isBirthday && !event.isNameDay)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(style.icon),
+            title: Text(context.l10n.eventIcon),
+            subtitle: Text(eventIconLabel(context.l10n, event.icon)),
+            onTap: () async {
+              final picked = await showEventIconPicker(context, sample: event);
+              if (picked == null) return;
+              onChanged(
+                picked.$1 == null
+                    ? event.copyWith(clearIcon: true)
+                    : event.copyWith(icon: picked.$1),
               );
             },
           ),

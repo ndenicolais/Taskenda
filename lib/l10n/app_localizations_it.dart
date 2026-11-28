@@ -1200,6 +1200,87 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventTextureWaves => 'Onde';
 
   @override
+  String get eventIcon => 'Icona';
+
+  @override
+  String get eventIconDefault => 'Predefinita';
+
+  @override
+  String get eventIconDefaultHint => 'Predefinita: l\'icona del calendario.';
+
+  @override
+  String get eventIconEvent => 'Evento';
+
+  @override
+  String get eventIconWork => 'Lavoro';
+
+  @override
+  String get eventIconMeeting => 'Riunione';
+
+  @override
+  String get eventIconCall => 'Chiamata';
+
+  @override
+  String get eventIconSchool => 'Scuola';
+
+  @override
+  String get eventIconStudy => 'Studio';
+
+  @override
+  String get eventIconSport => 'Sport';
+
+  @override
+  String get eventIconHealth => 'Salute';
+
+  @override
+  String get eventIconTravel => 'Viaggio';
+
+  @override
+  String get eventIconCar => 'Auto';
+
+  @override
+  String get eventIconRestaurant => 'Ristorante';
+
+  @override
+  String get eventIconCoffee => 'Caffè';
+
+  @override
+  String get eventIconShopping => 'Spesa';
+
+  @override
+  String get eventIconParty => 'Festa';
+
+  @override
+  String get eventIconGift => 'Regalo';
+
+  @override
+  String get eventIconMusic => 'Musica';
+
+  @override
+  String get eventIconMovie => 'Cinema';
+
+  @override
+  String get eventIconHome => 'Casa';
+
+  @override
+  String get eventIconPet => 'Animali';
+
+  @override
+  String get eventIconMoney => 'Pagamenti';
+
+  @override
+  String get eventIconBeach => 'Mare';
+
+  @override
+  String get eventIconNature => 'Natura';
+
+  @override
+  String get eventIconStar => 'Importante';
+
+  @override
+  String get eventIconHeart => 'Preferito';
+
+  @override
   String get settingsEventAlertOffset => 'Avviso degli eventi';
 
   @override
