@@ -2318,11 +2318,83 @@ abstract class AppLocalizations {
   /// **'Predefinita: l\'icona del calendario.'**
   String get eventIconDefaultHint;
 
+  /// No description provided for @eventIconGroupGeneral.
+  ///
+  /// In it, this message translates to:
+  /// **'Generale'**
+  String get eventIconGroupGeneral;
+
+  /// No description provided for @eventIconGroupWork.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro e studio'**
+  String get eventIconGroupWork;
+
+  /// No description provided for @eventIconGroupSport.
+  ///
+  /// In it, this message translates to:
+  /// **'Sport'**
+  String get eventIconGroupSport;
+
+  /// No description provided for @eventIconGroupLeisure.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo libero'**
+  String get eventIconGroupLeisure;
+
+  /// No description provided for @eventIconGroupTravel.
+  ///
+  /// In it, this message translates to:
+  /// **'Viaggi'**
+  String get eventIconGroupTravel;
+
+  /// No description provided for @eventIconGroupHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Casa e salute'**
+  String get eventIconGroupHome;
+
   /// No description provided for @eventIconEvent.
   ///
   /// In it, this message translates to:
   /// **'Evento'**
   String get eventIconEvent;
+
+  /// No description provided for @eventIconStar.
+  ///
+  /// In it, this message translates to:
+  /// **'Importante'**
+  String get eventIconStar;
+
+  /// No description provided for @eventIconHeart.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferito'**
+  String get eventIconHeart;
+
+  /// No description provided for @eventIconParty.
+  ///
+  /// In it, this message translates to:
+  /// **'Festa'**
+  String get eventIconParty;
+
+  /// No description provided for @eventIconGift.
+  ///
+  /// In it, this message translates to:
+  /// **'Regalo'**
+  String get eventIconGift;
+
+  /// No description provided for @eventIconMoney.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagamenti'**
+  String get eventIconMoney;
+
+  /// No description provided for @eventIconCall.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiamata'**
+  String get eventIconCall;
 
   /// No description provided for @eventIconWork.
   ///
@@ -2336,11 +2408,17 @@ abstract class AppLocalizations {
   /// **'Riunione'**
   String get eventIconMeeting;
 
-  /// No description provided for @eventIconCall.
+  /// No description provided for @eventIconComputer.
   ///
   /// In it, this message translates to:
-  /// **'Chiamata'**
-  String get eventIconCall;
+  /// **'Computer'**
+  String get eventIconComputer;
+
+  /// No description provided for @eventIconPresentation.
+  ///
+  /// In it, this message translates to:
+  /// **'Presentazione'**
+  String get eventIconPresentation;
 
   /// No description provided for @eventIconSchool.
   ///
@@ -2357,56 +2435,188 @@ abstract class AppLocalizations {
   /// No description provided for @eventIconSport.
   ///
   /// In it, this message translates to:
-  /// **'Sport'**
+  /// **'Palestra'**
   String get eventIconSport;
 
-  /// No description provided for @eventIconHealth.
+  /// No description provided for @eventIconRunning.
   ///
   /// In it, this message translates to:
-  /// **'Salute'**
-  String get eventIconHealth;
+  /// **'Corsa'**
+  String get eventIconRunning;
 
-  /// No description provided for @eventIconTravel.
+  /// No description provided for @eventIconCycling.
   ///
   /// In it, this message translates to:
-  /// **'Viaggio'**
-  String get eventIconTravel;
+  /// **'Bicicletta'**
+  String get eventIconCycling;
 
-  /// No description provided for @eventIconCar.
+  /// No description provided for @eventIconSwimming.
   ///
   /// In it, this message translates to:
-  /// **'Auto'**
-  String get eventIconCar;
+  /// **'Nuoto'**
+  String get eventIconSwimming;
 
-  /// No description provided for @eventIconRestaurant.
+  /// No description provided for @eventIconSoccer.
   ///
   /// In it, this message translates to:
-  /// **'Ristorante'**
-  String get eventIconRestaurant;
+  /// **'Calcio'**
+  String get eventIconSoccer;
 
-  /// No description provided for @eventIconCoffee.
+  /// No description provided for @eventIconBasketball.
   ///
   /// In it, this message translates to:
-  /// **'Caffè'**
-  String get eventIconCoffee;
+  /// **'Basket'**
+  String get eventIconBasketball;
 
-  /// No description provided for @eventIconShopping.
+  /// No description provided for @eventIconVolleyball.
   ///
   /// In it, this message translates to:
-  /// **'Spesa'**
-  String get eventIconShopping;
+  /// **'Pallavolo'**
+  String get eventIconVolleyball;
 
-  /// No description provided for @eventIconParty.
+  /// No description provided for @eventIconTennis.
   ///
   /// In it, this message translates to:
-  /// **'Festa'**
-  String get eventIconParty;
+  /// **'Tennis'**
+  String get eventIconTennis;
 
-  /// No description provided for @eventIconGift.
+  /// No description provided for @eventIconBaseball.
   ///
   /// In it, this message translates to:
-  /// **'Regalo'**
-  String get eventIconGift;
+  /// **'Baseball'**
+  String get eventIconBaseball;
+
+  /// No description provided for @eventIconFootball.
+  ///
+  /// In it, this message translates to:
+  /// **'Football americano'**
+  String get eventIconFootball;
+
+  /// No description provided for @eventIconRugby.
+  ///
+  /// In it, this message translates to:
+  /// **'Rugby'**
+  String get eventIconRugby;
+
+  /// No description provided for @eventIconGolf.
+  ///
+  /// In it, this message translates to:
+  /// **'Golf'**
+  String get eventIconGolf;
+
+  /// No description provided for @eventIconHockey.
+  ///
+  /// In it, this message translates to:
+  /// **'Hockey'**
+  String get eventIconHockey;
+
+  /// No description provided for @eventIconHandball.
+  ///
+  /// In it, this message translates to:
+  /// **'Pallamano'**
+  String get eventIconHandball;
+
+  /// No description provided for @eventIconCricket.
+  ///
+  /// In it, this message translates to:
+  /// **'Cricket'**
+  String get eventIconCricket;
+
+  /// No description provided for @eventIconHiking.
+  ///
+  /// In it, this message translates to:
+  /// **'Escursionismo'**
+  String get eventIconHiking;
+
+  /// No description provided for @eventIconSkiing.
+  ///
+  /// In it, this message translates to:
+  /// **'Sci'**
+  String get eventIconSkiing;
+
+  /// No description provided for @eventIconSnowboarding.
+  ///
+  /// In it, this message translates to:
+  /// **'Snowboard'**
+  String get eventIconSnowboarding;
+
+  /// No description provided for @eventIconIceSkating.
+  ///
+  /// In it, this message translates to:
+  /// **'Pattinaggio'**
+  String get eventIconIceSkating;
+
+  /// No description provided for @eventIconSurfing.
+  ///
+  /// In it, this message translates to:
+  /// **'Surf'**
+  String get eventIconSurfing;
+
+  /// No description provided for @eventIconSailing.
+  ///
+  /// In it, this message translates to:
+  /// **'Vela'**
+  String get eventIconSailing;
+
+  /// No description provided for @eventIconKayaking.
+  ///
+  /// In it, this message translates to:
+  /// **'Canoa'**
+  String get eventIconKayaking;
+
+  /// No description provided for @eventIconRowing.
+  ///
+  /// In it, this message translates to:
+  /// **'Canottaggio'**
+  String get eventIconRowing;
+
+  /// No description provided for @eventIconDiving.
+  ///
+  /// In it, this message translates to:
+  /// **'Immersioni'**
+  String get eventIconDiving;
+
+  /// No description provided for @eventIconYoga.
+  ///
+  /// In it, this message translates to:
+  /// **'Yoga'**
+  String get eventIconYoga;
+
+  /// No description provided for @eventIconGymnastics.
+  ///
+  /// In it, this message translates to:
+  /// **'Ginnastica'**
+  String get eventIconGymnastics;
+
+  /// No description provided for @eventIconMartialArts.
+  ///
+  /// In it, this message translates to:
+  /// **'Arti marziali'**
+  String get eventIconMartialArts;
+
+  /// No description provided for @eventIconBoxing.
+  ///
+  /// In it, this message translates to:
+  /// **'Boxe'**
+  String get eventIconBoxing;
+
+  /// No description provided for @eventIconMotorsports.
+  ///
+  /// In it, this message translates to:
+  /// **'Motori'**
+  String get eventIconMotorsports;
+
+  /// No description provided for @eventIconSkateboarding.
+  ///
+  /// In it, this message translates to:
+  /// **'Skateboard'**
+  String get eventIconSkateboarding;
+
+  /// No description provided for @eventIconEsports.
+  ///
+  /// In it, this message translates to:
+  /// **'Videogiochi'**
+  String get eventIconEsports;
 
   /// No description provided for @eventIconMusic.
   ///
@@ -2420,29 +2630,53 @@ abstract class AppLocalizations {
   /// **'Cinema'**
   String get eventIconMovie;
 
-  /// No description provided for @eventIconHome.
+  /// No description provided for @eventIconTheater.
   ///
   /// In it, this message translates to:
-  /// **'Casa'**
-  String get eventIconHome;
+  /// **'Teatro'**
+  String get eventIconTheater;
 
-  /// No description provided for @eventIconPet.
+  /// No description provided for @eventIconMuseum.
   ///
   /// In it, this message translates to:
-  /// **'Animali'**
-  String get eventIconPet;
+  /// **'Museo'**
+  String get eventIconMuseum;
 
-  /// No description provided for @eventIconMoney.
+  /// No description provided for @eventIconArt.
   ///
   /// In it, this message translates to:
-  /// **'Pagamenti'**
-  String get eventIconMoney;
+  /// **'Arte'**
+  String get eventIconArt;
 
-  /// No description provided for @eventIconBeach.
+  /// No description provided for @eventIconPhoto.
   ///
   /// In it, this message translates to:
-  /// **'Mare'**
-  String get eventIconBeach;
+  /// **'Fotografia'**
+  String get eventIconPhoto;
+
+  /// No description provided for @eventIconRestaurant.
+  ///
+  /// In it, this message translates to:
+  /// **'Ristorante'**
+  String get eventIconRestaurant;
+
+  /// No description provided for @eventIconPizza.
+  ///
+  /// In it, this message translates to:
+  /// **'Pizza'**
+  String get eventIconPizza;
+
+  /// No description provided for @eventIconCoffee.
+  ///
+  /// In it, this message translates to:
+  /// **'Caffè'**
+  String get eventIconCoffee;
+
+  /// No description provided for @eventIconBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Aperitivo'**
+  String get eventIconBar;
 
   /// No description provided for @eventIconNature.
   ///
@@ -2450,17 +2684,125 @@ abstract class AppLocalizations {
   /// **'Natura'**
   String get eventIconNature;
 
-  /// No description provided for @eventIconStar.
+  /// No description provided for @eventIconBeach.
   ///
   /// In it, this message translates to:
-  /// **'Importante'**
-  String get eventIconStar;
+  /// **'Mare'**
+  String get eventIconBeach;
 
-  /// No description provided for @eventIconHeart.
+  /// No description provided for @eventIconTravel.
   ///
   /// In it, this message translates to:
-  /// **'Preferito'**
-  String get eventIconHeart;
+  /// **'Viaggio'**
+  String get eventIconTravel;
+
+  /// No description provided for @eventIconCar.
+  ///
+  /// In it, this message translates to:
+  /// **'Auto'**
+  String get eventIconCar;
+
+  /// No description provided for @eventIconTrain.
+  ///
+  /// In it, this message translates to:
+  /// **'Treno'**
+  String get eventIconTrain;
+
+  /// No description provided for @eventIconBus.
+  ///
+  /// In it, this message translates to:
+  /// **'Autobus'**
+  String get eventIconBus;
+
+  /// No description provided for @eventIconBoat.
+  ///
+  /// In it, this message translates to:
+  /// **'Nave'**
+  String get eventIconBoat;
+
+  /// No description provided for @eventIconHotel.
+  ///
+  /// In it, this message translates to:
+  /// **'Hotel'**
+  String get eventIconHotel;
+
+  /// No description provided for @eventIconLuggage.
+  ///
+  /// In it, this message translates to:
+  /// **'Bagagli'**
+  String get eventIconLuggage;
+
+  /// No description provided for @eventIconFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburante'**
+  String get eventIconFuel;
+
+  /// No description provided for @eventIconHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Casa'**
+  String get eventIconHome;
+
+  /// No description provided for @eventIconShopping.
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa'**
+  String get eventIconShopping;
+
+  /// No description provided for @eventIconCleaning.
+  ///
+  /// In it, this message translates to:
+  /// **'Pulizie'**
+  String get eventIconCleaning;
+
+  /// No description provided for @eventIconLaundry.
+  ///
+  /// In it, this message translates to:
+  /// **'Bucato'**
+  String get eventIconLaundry;
+
+  /// No description provided for @eventIconRepair.
+  ///
+  /// In it, this message translates to:
+  /// **'Riparazioni'**
+  String get eventIconRepair;
+
+  /// No description provided for @eventIconChildCare.
+  ///
+  /// In it, this message translates to:
+  /// **'Bambini'**
+  String get eventIconChildCare;
+
+  /// No description provided for @eventIconPet.
+  ///
+  /// In it, this message translates to:
+  /// **'Animali'**
+  String get eventIconPet;
+
+  /// No description provided for @eventIconHealth.
+  ///
+  /// In it, this message translates to:
+  /// **'Salute'**
+  String get eventIconHealth;
+
+  /// No description provided for @eventIconMedication.
+  ///
+  /// In it, this message translates to:
+  /// **'Farmaci'**
+  String get eventIconMedication;
+
+  /// No description provided for @eventIconSpa.
+  ///
+  /// In it, this message translates to:
+  /// **'Benessere'**
+  String get eventIconSpa;
+
+  /// No description provided for @eventIconVolunteer.
+  ///
+  /// In it, this message translates to:
+  /// **'Volontariato'**
+  String get eventIconVolunteer;
 
   /// No description provided for @settingsEventAlertOffset.
   ///

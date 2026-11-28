@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskenda/models/calendar_model.dart';
 import 'package:taskenda/screens/calendar/calendar_event_style.dart';
+import 'package:taskenda/screens/calendar/event_icon_picker.dart';
 import 'package:taskenda/theme/app_colors.dart';
 import 'package:taskenda/theme/app_theme.dart';
 import 'package:taskenda/utils/recurrence.dart';
@@ -88,5 +89,30 @@ void main() {
       isNull,
     );
     expect(CalendarEventModel.sharedKeys, contains('texture'));
+  });
+
+  test('plain events show their icon, else the generic one', () {
+    expect(calendarItemStyle(_event('A'), scheme).icon, Icons.event);
+    final e = _event('A')..icon = EventIcon.soccer;
+    expect(calendarItemStyle(e, scheme).icon, Icons.sports_soccer);
+    // Birthdays keep the cake whatever icon is saved.
+    final b = _event('B', birthday: true)..icon = EventIcon.soccer;
+    expect(calendarItemStyle(b, scheme).icon, Icons.cake);
+  });
+
+  test('the icon is saved and read back; unknown names are the default', () {
+    final e = _event('A')..icon = EventIcon.iceSkating;
+    final json = e.toJson();
+    expect(json['icon'], 'iceSkating');
+    expect(CalendarEventModel.fromJson(json).icon, EventIcon.iceSkating);
+    expect(_event('A').toJson().containsKey('icon'), isFalse);
+    expect(CalendarEventModel.fromJson({...json, 'icon': 'x'}).icon, isNull);
+    expect(CalendarEventModel.sharedKeys, contains('icon'));
+  });
+
+  test('every icon but the default is in exactly one picker group', () {
+    final grouped = [for (final (_, icons) in eventIconGroups) ...icons];
+    expect(grouped.toSet().length, grouped.length);
+    expect(grouped.toSet(), {...EventIcon.values}..remove(EventIcon.event));
   });
 }

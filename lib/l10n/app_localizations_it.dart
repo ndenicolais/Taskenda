@@ -1209,43 +1209,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventIconDefaultHint => 'Predefinita: l\'icona del calendario.';
 
   @override
+  String get eventIconGroupGeneral => 'Generale';
+
+  @override
+  String get eventIconGroupWork => 'Lavoro e studio';
+
+  @override
+  String get eventIconGroupSport => 'Sport';
+
+  @override
+  String get eventIconGroupLeisure => 'Tempo libero';
+
+  @override
+  String get eventIconGroupTravel => 'Viaggi';
+
+  @override
+  String get eventIconGroupHome => 'Casa e salute';
+
+  @override
   String get eventIconEvent => 'Evento';
 
   @override
-  String get eventIconWork => 'Lavoro';
+  String get eventIconStar => 'Importante';
 
   @override
-  String get eventIconMeeting => 'Riunione';
-
-  @override
-  String get eventIconCall => 'Chiamata';
-
-  @override
-  String get eventIconSchool => 'Scuola';
-
-  @override
-  String get eventIconStudy => 'Studio';
-
-  @override
-  String get eventIconSport => 'Sport';
-
-  @override
-  String get eventIconHealth => 'Salute';
-
-  @override
-  String get eventIconTravel => 'Viaggio';
-
-  @override
-  String get eventIconCar => 'Auto';
-
-  @override
-  String get eventIconRestaurant => 'Ristorante';
-
-  @override
-  String get eventIconCoffee => 'Caffè';
-
-  @override
-  String get eventIconShopping => 'Spesa';
+  String get eventIconHeart => 'Preferito';
 
   @override
   String get eventIconParty => 'Festa';
@@ -1254,31 +1242,214 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventIconGift => 'Regalo';
 
   @override
+  String get eventIconMoney => 'Pagamenti';
+
+  @override
+  String get eventIconCall => 'Chiamata';
+
+  @override
+  String get eventIconWork => 'Lavoro';
+
+  @override
+  String get eventIconMeeting => 'Riunione';
+
+  @override
+  String get eventIconComputer => 'Computer';
+
+  @override
+  String get eventIconPresentation => 'Presentazione';
+
+  @override
+  String get eventIconSchool => 'Scuola';
+
+  @override
+  String get eventIconStudy => 'Studio';
+
+  @override
+  String get eventIconSport => 'Palestra';
+
+  @override
+  String get eventIconRunning => 'Corsa';
+
+  @override
+  String get eventIconCycling => 'Bicicletta';
+
+  @override
+  String get eventIconSwimming => 'Nuoto';
+
+  @override
+  String get eventIconSoccer => 'Calcio';
+
+  @override
+  String get eventIconBasketball => 'Basket';
+
+  @override
+  String get eventIconVolleyball => 'Pallavolo';
+
+  @override
+  String get eventIconTennis => 'Tennis';
+
+  @override
+  String get eventIconBaseball => 'Baseball';
+
+  @override
+  String get eventIconFootball => 'Football americano';
+
+  @override
+  String get eventIconRugby => 'Rugby';
+
+  @override
+  String get eventIconGolf => 'Golf';
+
+  @override
+  String get eventIconHockey => 'Hockey';
+
+  @override
+  String get eventIconHandball => 'Pallamano';
+
+  @override
+  String get eventIconCricket => 'Cricket';
+
+  @override
+  String get eventIconHiking => 'Escursionismo';
+
+  @override
+  String get eventIconSkiing => 'Sci';
+
+  @override
+  String get eventIconSnowboarding => 'Snowboard';
+
+  @override
+  String get eventIconIceSkating => 'Pattinaggio';
+
+  @override
+  String get eventIconSurfing => 'Surf';
+
+  @override
+  String get eventIconSailing => 'Vela';
+
+  @override
+  String get eventIconKayaking => 'Canoa';
+
+  @override
+  String get eventIconRowing => 'Canottaggio';
+
+  @override
+  String get eventIconDiving => 'Immersioni';
+
+  @override
+  String get eventIconYoga => 'Yoga';
+
+  @override
+  String get eventIconGymnastics => 'Ginnastica';
+
+  @override
+  String get eventIconMartialArts => 'Arti marziali';
+
+  @override
+  String get eventIconBoxing => 'Boxe';
+
+  @override
+  String get eventIconMotorsports => 'Motori';
+
+  @override
+  String get eventIconSkateboarding => 'Skateboard';
+
+  @override
+  String get eventIconEsports => 'Videogiochi';
+
+  @override
   String get eventIconMusic => 'Musica';
 
   @override
   String get eventIconMovie => 'Cinema';
 
   @override
-  String get eventIconHome => 'Casa';
+  String get eventIconTheater => 'Teatro';
 
   @override
-  String get eventIconPet => 'Animali';
+  String get eventIconMuseum => 'Museo';
 
   @override
-  String get eventIconMoney => 'Pagamenti';
+  String get eventIconArt => 'Arte';
 
   @override
-  String get eventIconBeach => 'Mare';
+  String get eventIconPhoto => 'Fotografia';
+
+  @override
+  String get eventIconRestaurant => 'Ristorante';
+
+  @override
+  String get eventIconPizza => 'Pizza';
+
+  @override
+  String get eventIconCoffee => 'Caffè';
+
+  @override
+  String get eventIconBar => 'Aperitivo';
 
   @override
   String get eventIconNature => 'Natura';
 
   @override
-  String get eventIconStar => 'Importante';
+  String get eventIconBeach => 'Mare';
 
   @override
-  String get eventIconHeart => 'Preferito';
+  String get eventIconTravel => 'Viaggio';
+
+  @override
+  String get eventIconCar => 'Auto';
+
+  @override
+  String get eventIconTrain => 'Treno';
+
+  @override
+  String get eventIconBus => 'Autobus';
+
+  @override
+  String get eventIconBoat => 'Nave';
+
+  @override
+  String get eventIconHotel => 'Hotel';
+
+  @override
+  String get eventIconLuggage => 'Bagagli';
+
+  @override
+  String get eventIconFuel => 'Carburante';
+
+  @override
+  String get eventIconHome => 'Casa';
+
+  @override
+  String get eventIconShopping => 'Spesa';
+
+  @override
+  String get eventIconCleaning => 'Pulizie';
+
+  @override
+  String get eventIconLaundry => 'Bucato';
+
+  @override
+  String get eventIconRepair => 'Riparazioni';
+
+  @override
+  String get eventIconChildCare => 'Bambini';
+
+  @override
+  String get eventIconPet => 'Animali';
+
+  @override
+  String get eventIconHealth => 'Salute';
+
+  @override
+  String get eventIconMedication => 'Farmaci';
+
+  @override
+  String get eventIconSpa => 'Benessere';
+
+  @override
+  String get eventIconVolunteer => 'Volontariato';
 
   @override
   String get settingsEventAlertOffset => 'Avviso degli eventi';

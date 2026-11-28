@@ -1206,43 +1206,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventIconDefaultHint => 'Default: the calendar icon.';
 
   @override
+  String get eventIconGroupGeneral => 'General';
+
+  @override
+  String get eventIconGroupWork => 'Work and study';
+
+  @override
+  String get eventIconGroupSport => 'Sport';
+
+  @override
+  String get eventIconGroupLeisure => 'Leisure';
+
+  @override
+  String get eventIconGroupTravel => 'Travel';
+
+  @override
+  String get eventIconGroupHome => 'Home and health';
+
+  @override
   String get eventIconEvent => 'Event';
 
   @override
-  String get eventIconWork => 'Work';
+  String get eventIconStar => 'Important';
 
   @override
-  String get eventIconMeeting => 'Meeting';
-
-  @override
-  String get eventIconCall => 'Call';
-
-  @override
-  String get eventIconSchool => 'School';
-
-  @override
-  String get eventIconStudy => 'Study';
-
-  @override
-  String get eventIconSport => 'Sport';
-
-  @override
-  String get eventIconHealth => 'Health';
-
-  @override
-  String get eventIconTravel => 'Travel';
-
-  @override
-  String get eventIconCar => 'Car';
-
-  @override
-  String get eventIconRestaurant => 'Restaurant';
-
-  @override
-  String get eventIconCoffee => 'Coffee';
-
-  @override
-  String get eventIconShopping => 'Shopping';
+  String get eventIconHeart => 'Favorite';
 
   @override
   String get eventIconParty => 'Party';
@@ -1251,31 +1239,214 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventIconGift => 'Gift';
 
   @override
+  String get eventIconMoney => 'Payments';
+
+  @override
+  String get eventIconCall => 'Call';
+
+  @override
+  String get eventIconWork => 'Work';
+
+  @override
+  String get eventIconMeeting => 'Meeting';
+
+  @override
+  String get eventIconComputer => 'Computer';
+
+  @override
+  String get eventIconPresentation => 'Presentation';
+
+  @override
+  String get eventIconSchool => 'School';
+
+  @override
+  String get eventIconStudy => 'Study';
+
+  @override
+  String get eventIconSport => 'Gym';
+
+  @override
+  String get eventIconRunning => 'Running';
+
+  @override
+  String get eventIconCycling => 'Cycling';
+
+  @override
+  String get eventIconSwimming => 'Swimming';
+
+  @override
+  String get eventIconSoccer => 'Soccer';
+
+  @override
+  String get eventIconBasketball => 'Basketball';
+
+  @override
+  String get eventIconVolleyball => 'Volleyball';
+
+  @override
+  String get eventIconTennis => 'Tennis';
+
+  @override
+  String get eventIconBaseball => 'Baseball';
+
+  @override
+  String get eventIconFootball => 'American football';
+
+  @override
+  String get eventIconRugby => 'Rugby';
+
+  @override
+  String get eventIconGolf => 'Golf';
+
+  @override
+  String get eventIconHockey => 'Hockey';
+
+  @override
+  String get eventIconHandball => 'Handball';
+
+  @override
+  String get eventIconCricket => 'Cricket';
+
+  @override
+  String get eventIconHiking => 'Hiking';
+
+  @override
+  String get eventIconSkiing => 'Skiing';
+
+  @override
+  String get eventIconSnowboarding => 'Snowboarding';
+
+  @override
+  String get eventIconIceSkating => 'Skating';
+
+  @override
+  String get eventIconSurfing => 'Surfing';
+
+  @override
+  String get eventIconSailing => 'Sailing';
+
+  @override
+  String get eventIconKayaking => 'Kayaking';
+
+  @override
+  String get eventIconRowing => 'Rowing';
+
+  @override
+  String get eventIconDiving => 'Diving';
+
+  @override
+  String get eventIconYoga => 'Yoga';
+
+  @override
+  String get eventIconGymnastics => 'Gymnastics';
+
+  @override
+  String get eventIconMartialArts => 'Martial arts';
+
+  @override
+  String get eventIconBoxing => 'Boxing';
+
+  @override
+  String get eventIconMotorsports => 'Motorsports';
+
+  @override
+  String get eventIconSkateboarding => 'Skateboarding';
+
+  @override
+  String get eventIconEsports => 'Gaming';
+
+  @override
   String get eventIconMusic => 'Music';
 
   @override
   String get eventIconMovie => 'Movies';
 
   @override
-  String get eventIconHome => 'Home';
+  String get eventIconTheater => 'Theater';
 
   @override
-  String get eventIconPet => 'Pets';
+  String get eventIconMuseum => 'Museum';
 
   @override
-  String get eventIconMoney => 'Payments';
+  String get eventIconArt => 'Art';
 
   @override
-  String get eventIconBeach => 'Beach';
+  String get eventIconPhoto => 'Photography';
+
+  @override
+  String get eventIconRestaurant => 'Restaurant';
+
+  @override
+  String get eventIconPizza => 'Pizza';
+
+  @override
+  String get eventIconCoffee => 'Coffee';
+
+  @override
+  String get eventIconBar => 'Drinks';
 
   @override
   String get eventIconNature => 'Nature';
 
   @override
-  String get eventIconStar => 'Important';
+  String get eventIconBeach => 'Beach';
 
   @override
-  String get eventIconHeart => 'Favorite';
+  String get eventIconTravel => 'Travel';
+
+  @override
+  String get eventIconCar => 'Car';
+
+  @override
+  String get eventIconTrain => 'Train';
+
+  @override
+  String get eventIconBus => 'Bus';
+
+  @override
+  String get eventIconBoat => 'Boat';
+
+  @override
+  String get eventIconHotel => 'Hotel';
+
+  @override
+  String get eventIconLuggage => 'Luggage';
+
+  @override
+  String get eventIconFuel => 'Fuel';
+
+  @override
+  String get eventIconHome => 'Home';
+
+  @override
+  String get eventIconShopping => 'Shopping';
+
+  @override
+  String get eventIconCleaning => 'Cleaning';
+
+  @override
+  String get eventIconLaundry => 'Laundry';
+
+  @override
+  String get eventIconRepair => 'Repairs';
+
+  @override
+  String get eventIconChildCare => 'Kids';
+
+  @override
+  String get eventIconPet => 'Pets';
+
+  @override
+  String get eventIconHealth => 'Health';
+
+  @override
+  String get eventIconMedication => 'Medicine';
+
+  @override
+  String get eventIconSpa => 'Wellness';
+
+  @override
+  String get eventIconVolunteer => 'Volunteering';
 
   @override
   String get settingsEventAlertOffset => 'Event alert';
