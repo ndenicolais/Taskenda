@@ -361,39 +361,44 @@ class CalendarNotifier extends Notifier<List<CalendarEventModel>>
   /// Import events from an external source (e.g. ICS file), skipping
   /// events whose [id] already exists in the current state. With
   /// [calendarId] the new events belong to that imported calendar, and so
-  /// do the own events already there that belong to none (imported before
-  /// calendars existed).
+  /// do the own events already there that belong to no existing calendar
+  /// (imported before calendars existed, or whose calendar was removed
+  /// elsewhere). An own event of the file that is in the trash is replaced
+  /// by the imported one: importing the file again brings it back.
   Future<void> importEvents(
     List<CalendarEventModel> events, {
     String? calendarId,
   }) async {
-    final existingIds = state.map((e) => e.id).toSet();
+    final byId = {for (final e in state) e.id: e};
+    final calendarIds = {
+      for (final c in ref.read(importedCalendarsProvider)) c.id,
+    };
+    final newEvents = <CalendarEventModel>[];
+    final replaced = <String, CalendarEventModel>{};
     // `add` also drops repeated ids within [events]: two writes to the same
     // document would keep only the last one.
-    final newEvents = [
-      for (final e in events)
-        if (existingIds.add(e.id)) e.copyWith(calendarId: calendarId),
-    ];
-    final importedIds = {for (final e in events) e.id};
-    final adopted =
-        calendarId == null
-            ? <CalendarEventModel>[]
-            : [
-              for (final e in state)
-                if (e.calendarId == null &&
-                    !e.isForeignTo(_uid) &&
-                    importedIds.contains(e.id))
-                  e.copyWith(calendarId: calendarId),
-            ];
-    if (newEvents.isEmpty && adopted.isEmpty) return;
-    final adoptedById = {for (final e in adopted) e.id: e};
+    final seen = <String>{};
+    for (final e in events) {
+      if (!seen.add(e.id)) continue;
+      final existing = byId[e.id];
+      if (existing == null) {
+        newEvents.add(e.copyWith(calendarId: calendarId));
+      } else if (existing.isForeignTo(_uid)) {
+        continue;
+      } else if (existing.deletedAt != null) {
+        replaced[e.id] = e.copyWith(calendarId: calendarId);
+      } else if (calendarId != null &&
+          existing.calendarId != calendarId &&
+          (existing.calendarId == null ||
+              !calendarIds.contains(existing.calendarId))) {
+        replaced[e.id] = existing.copyWith(calendarId: calendarId);
+      }
+    }
+    if (newEvents.isEmpty && replaced.isEmpty) return;
     await mutate(
-      (current) => [
-        ...newEvents,
-        for (final e in current) adoptedById[e.id] ?? e,
-      ],
+      (current) => [...newEvents, for (final e in current) replaced[e.id] ?? e],
       () => commitInChunks([
-        for (final e in [...newEvents, ...adopted])
+        for (final e in [...newEvents, ...replaced.values])
           (WriteBatch b) => writeItem(b, e),
       ]),
     );

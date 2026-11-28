@@ -12,6 +12,7 @@ import 'package:taskenda/models/task_list_model.dart';
 import 'package:taskenda/models/task_model.dart';
 import 'package:taskenda/providers/calendar_provider.dart';
 import 'package:taskenda/providers/core_providers.dart';
+import 'package:taskenda/providers/imported_calendars_provider.dart';
 import 'package:taskenda/providers/labels_provider.dart';
 import 'package:taskenda/providers/notes_provider.dart';
 import 'package:taskenda/providers/settings/data_actions.dart';
@@ -227,6 +228,42 @@ void main() {
       await result.saved;
       expect(container.read(calendarProvider).single.title, 'Ferie');
     });
+
+    const motorIcs =
+        'BEGIN:VCALENDAR\nX-WR-CALNAME:Motor\nBEGIN:VEVENT\nUID:q@motor\n'
+        'SUMMARY:Qualifiche\nDTSTART:20261128T180000Z\n'
+        'DTEND:20261128T190000Z\nEND:VEVENT\nEND:VCALENDAR';
+
+    test('importIcs brings back events of the file in the trash', () async {
+      await actions.importIcs(motorIcs).saved;
+      final calendar = container.read(calendarProvider.notifier);
+      await calendar.softDelete(container.read(calendarProvider).single.id);
+      expect(container.read(activeEventsProvider), isEmpty);
+
+      await actions.importIcs(motorIcs).saved;
+      final active = container.read(activeEventsProvider);
+      expect(active.single.title, 'Qualifiche');
+      expect(
+        active.single.calendarId,
+        container.read(importedCalendarsProvider).single.id,
+      );
+    });
+
+    test(
+      'importIcs moves events of a removed calendar to the new one',
+      () async {
+        await actions.importIcs(motorIcs).saved;
+        // The calendar disappears from the list but its events stay (e.g.
+        // removed on another device before they synced).
+        container.read(importedCalendarsProvider.notifier).restoreJson('[]');
+
+        await actions.importIcs(motorIcs).saved;
+        expect(
+          container.read(activeEventsProvider).single.calendarId,
+          container.read(importedCalendarsProvider).single.id,
+        );
+      },
+    );
 
     test('importIcs with no events imports nothing', () async {
       final result = actions.importIcs('BEGIN:VCALENDAR\nEND:VCALENDAR');
