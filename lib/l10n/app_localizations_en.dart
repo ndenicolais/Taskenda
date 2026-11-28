@@ -1595,11 +1595,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Items are permanently deleted after 7 days.';
 
   @override
-  String get trashEmptyTitle => 'Empty trash';
+  String get trashEmptyEventsTitle => 'Empty trashed events';
 
   @override
-  String get trashEmptyConfirm =>
-      'All items in the trash will be permanently deleted.';
+  String get trashEmptyTasksTitle => 'Empty trashed tasks';
+
+  @override
+  String get trashEmptyNotesTitle => 'Empty trashed notes';
+
+  @override
+  String get trashEmptyEventsConfirm =>
+      'All events in the trash will be permanently deleted. Tasks and notes stay in the trash.';
+
+  @override
+  String get trashEmptyTasksConfirm =>
+      'All tasks in the trash will be permanently deleted. Events and notes stay in the trash.';
+
+  @override
+  String get trashEmptyNotesConfirm =>
+      'All notes in the trash will be permanently deleted. Events and tasks stay in the trash.';
 
   @override
   String get trashEmptyNotes => 'No notes in the trash';

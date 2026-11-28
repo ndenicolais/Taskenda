@@ -393,7 +393,7 @@ The list of active notes and the note editor.
 **Features:**
 - Labels: create, rename (merges into an existing label with the same name), delete; note count per label; tapping a label opens its notes (active, then archived).
 - Archive: three tabs (events, tasks, notes), all as `ItemCard` rows (`_ArchivedRow`) with a menu: "Ripristina" (`toggleArchive`) and "Sposta nel cestino" (`softDelete`), both with Undo; since `softDelete` clears `isArchived`, the trash Undo restores and archives again. Notes also open in the editor on tap; tasks and events have only the menu.
-- Trash: three tabs (events, tasks, notes, as in Archive), restore, delete for good, empty trash; each item shows the days left before the automatic purge.
+- Trash: three tabs (events, tasks, notes, as in Archive), restore, delete for good; "Empty" in the AppBar empties only the open tab (`TabController` in `_TrashScreenState`, hidden when that tab is empty, per-type confirm dialog); each item shows the days left before the automatic purge.
 
 ### 5.6 Statistics and export
 

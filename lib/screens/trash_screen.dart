@@ -27,85 +27,122 @@ import '../widgets/shared/item_card.dart';
 import '../widgets/shared/swipe_actions.dart';
 import '../theme/app_colors.dart';
 
-class TrashScreen extends ConsumerWidget {
+class TrashScreen extends ConsumerStatefulWidget {
   const TrashScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrashScreen> createState() => _TrashScreenState();
+}
+
+class _TrashScreenState extends ConsumerState<TrashScreen>
+    with SingleTickerProviderStateMixin {
+  /// Tabs: 0 = events, 1 = tasks, 2 = notes. "Empty" acts on the open tab.
+  late final TabController _tabs = TabController(length: 3, vsync: this)
+    ..addListener(() {
+      if (!_tabs.indexIsChanging) setState(() {});
+    });
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notes = ref.watch(trashedNotesProvider);
     final tasks = ref.watch(trashedTasksProvider);
     final events = ref.watch(trashedEventsProvider);
+    final currentEmpty = switch (_tabs.index) {
+      0 => events.isEmpty,
+      1 => tasks.isEmpty,
+      _ => notes.isEmpty,
+    };
 
     return NavScaffold(
       section: DrawerSection.trash,
       titleWidget: Text(context.l10n.navTrash),
       appBarActions: [
-        if (notes.isNotEmpty || tasks.isNotEmpty || events.isNotEmpty)
+        if (!currentEmpty)
           TextButton(
-            onPressed: () => _confirmEmptyTrash(context, ref),
+            onPressed: () => _confirmEmptyTab(_tabs.index),
             child: Text(context.l10n.trashEmptyAction),
           ),
       ],
-      body: DefaultTabController(
-        length: 3,
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: 10,
-              ),
-              child: Text(
-                context.l10n.trashAutoDeleteInfo,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 10,
             ),
-            TabBar(
-              tabs: [
-                Tab(text: context.l10n.commonTabEvents),
-                Tab(text: context.l10n.commonTabTasks),
-                Tab(text: context.l10n.commonTabNotes),
+            child: Text(
+              context.l10n.trashAutoDeleteInfo,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          TabBar(
+            controller: _tabs,
+            tabs: [
+              Tab(text: context.l10n.commonTabEvents),
+              Tab(text: context.l10n.commonTabTasks),
+              Tab(text: context.l10n.commonTabNotes),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabs,
+              children: [
+                _EventTrashList(items: events),
+                _TaskTrashList(items: tasks),
+                _NoteTrashList(items: notes),
               ],
             ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _EventTrashList(items: events),
-                  _TaskTrashList(items: tasks),
-                  _NoteTrashList(items: notes),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Future<void> _confirmEmptyTrash(BuildContext context, WidgetRef ref) async {
+  /// Permanently deletes only the trashed items of [tab] (0 events,
+  /// 1 tasks, 2 notes), after confirmation.
+  Future<void> _confirmEmptyTab(int tab) async {
+    final l = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context,
-      title: context.l10n.trashEmptyTitle,
-      message: context.l10n.trashEmptyConfirm,
-      confirmLabel: context.l10n.trashEmptyAction,
+      title: switch (tab) {
+        0 => l.trashEmptyEventsTitle,
+        1 => l.trashEmptyTasksTitle,
+        _ => l.trashEmptyNotesTitle,
+      },
+      message: switch (tab) {
+        0 => l.trashEmptyEventsConfirm,
+        1 => l.trashEmptyTasksConfirm,
+        _ => l.trashEmptyNotesConfirm,
+      },
+      confirmLabel: l.trashEmptyAction,
       destructive: true,
     );
-    if (!confirmed || !context.mounted) return;
-    notifyOnError(ref.read(notesProvider.notifier).emptyTrash(), context);
-    // Svuotiamo anche gli altri
-    for (final t in ref.read(trashedTasksProvider)) {
-      notifyOnError(
-        ref.read(tasksProvider.notifier).permanentlyDelete(t.id),
-        context,
-      );
-    }
-    for (final e in ref.read(trashedEventsProvider)) {
-      notifyOnError(
-        ref.read(calendarProvider.notifier).permanentlyDelete(e.id),
-        context,
-      );
+    if (!confirmed || !mounted) return;
+    switch (tab) {
+      case 0:
+        for (final e in ref.read(trashedEventsProvider)) {
+          notifyOnError(
+            ref.read(calendarProvider.notifier).permanentlyDelete(e.id),
+            context,
+          );
+        }
+      case 1:
+        for (final t in ref.read(trashedTasksProvider)) {
+          notifyOnError(
+            ref.read(tasksProvider.notifier).permanentlyDelete(t.id),
+            context,
+          );
+        }
+      default:
+        notifyOnError(ref.read(notesProvider.notifier).emptyTrash(), context);
     }
   }
 }

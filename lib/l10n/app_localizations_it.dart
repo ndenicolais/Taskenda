@@ -1601,11 +1601,25 @@ class AppLocalizationsIt extends AppLocalizations {
       'Gli elementi vengono eliminati definitivamente dopo 7 giorni.';
 
   @override
-  String get trashEmptyTitle => 'Svuota cestino';
+  String get trashEmptyEventsTitle => 'Svuota eventi nel cestino';
 
   @override
-  String get trashEmptyConfirm =>
-      'Tutti gli elementi nel cestino verranno eliminati definitivamente.';
+  String get trashEmptyTasksTitle => 'Svuota task nel cestino';
+
+  @override
+  String get trashEmptyNotesTitle => 'Svuota note nel cestino';
+
+  @override
+  String get trashEmptyEventsConfirm =>
+      'Tutti gli eventi nel cestino verranno eliminati definitivamente. Task e note restano nel cestino.';
+
+  @override
+  String get trashEmptyTasksConfirm =>
+      'Tutti i task nel cestino verranno eliminati definitivamente. Eventi e note restano nel cestino.';
+
+  @override
+  String get trashEmptyNotesConfirm =>
+      'Tutte le note nel cestino verranno eliminate definitivamente. Eventi e task restano nel cestino.';
 
   @override
   String get trashEmptyNotes => 'Nessuna nota nel cestino';

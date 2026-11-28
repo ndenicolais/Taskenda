@@ -2768,17 +2768,41 @@ abstract class AppLocalizations {
   /// **'Gli elementi vengono eliminati definitivamente dopo 7 giorni.'**
   String get trashAutoDeleteInfo;
 
-  /// No description provided for @trashEmptyTitle.
+  /// No description provided for @trashEmptyEventsTitle.
   ///
   /// In it, this message translates to:
-  /// **'Svuota cestino'**
-  String get trashEmptyTitle;
+  /// **'Svuota eventi nel cestino'**
+  String get trashEmptyEventsTitle;
 
-  /// No description provided for @trashEmptyConfirm.
+  /// No description provided for @trashEmptyTasksTitle.
   ///
   /// In it, this message translates to:
-  /// **'Tutti gli elementi nel cestino verranno eliminati definitivamente.'**
-  String get trashEmptyConfirm;
+  /// **'Svuota task nel cestino'**
+  String get trashEmptyTasksTitle;
+
+  /// No description provided for @trashEmptyNotesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuota note nel cestino'**
+  String get trashEmptyNotesTitle;
+
+  /// No description provided for @trashEmptyEventsConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli eventi nel cestino verranno eliminati definitivamente. Task e note restano nel cestino.'**
+  String get trashEmptyEventsConfirm;
+
+  /// No description provided for @trashEmptyTasksConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i task nel cestino verranno eliminati definitivamente. Eventi e note restano nel cestino.'**
+  String get trashEmptyTasksConfirm;
+
+  /// No description provided for @trashEmptyNotesConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le note nel cestino verranno eliminate definitivamente. Eventi e task restano nel cestino.'**
+  String get trashEmptyNotesConfirm;
 
   /// No description provided for @trashEmptyNotes.
   ///
