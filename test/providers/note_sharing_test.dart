@@ -314,5 +314,26 @@ void main() {
 
       expect(alice.read(notesProvider).single.title, 'Dopo');
     });
+
+    test('own notes changed on another device show up live', () async {
+      final kept = NoteModel(title: 'Prima');
+      final gone = NoteModel(title: 'Da cancellare');
+      await alice.read(notesProvider.notifier).initialLoad;
+      await alice.read(notesProvider.notifier).addNote(kept);
+      await alice.read(notesProvider.notifier).addNote(gone);
+
+      final other = createTestContainer(firestore, uid: 'alice');
+      other.read(notesProvider);
+      await other.read(notesProvider.notifier).initialLoad;
+      final added = NoteModel(title: 'Nuova');
+      final notifier = other.read(notesProvider.notifier);
+      await notifier.updateNote(kept.copyWith(title: 'Dopo'));
+      await notifier.addNote(added);
+      await notifier.deleteNote(gone.id);
+      await pumpEventQueue();
+
+      final titles = alice.read(notesProvider).map((n) => n.title).toSet();
+      expect(titles, {'Dopo', 'Nuova'});
+    });
   });
 }

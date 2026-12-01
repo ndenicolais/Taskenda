@@ -43,8 +43,8 @@ final sharedWithMeQueryProvider = Provider<
 ///   [sharedPrefsCollection];
 /// - deleting one of them for good removes this user from its collaborators
 ///   instead (the item stays with its owner);
-/// - after the first load the shared items are live (see
-///   [startSharedListeners]), unlike the rest of the state;
+/// - after the first load the state is live, own and shared items (see
+///   [startSharedListeners]);
 /// - the documents go through [cipher] (end-to-end encryption, see
 ///   `guides/E2EE_PLAN.md`): each item has its own key, wrapped for the
 ///   owner and sealed for each collaborator; removing a collaborator, or
@@ -263,7 +263,10 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
   /// (tests) writes them.
   Future<void> writeItem(WriteBatch b, T item) async {
     if (item.isForeignTo(sharingUid)) {
-      if (cipher.encrypts) {
+      // Encrypted as the owner's document is (this user holds its item key
+      // only then), not as this user's own data: an owner without keys
+      // shares documents in clear even with a collaborator who has keys.
+      if (_hasKey(item)) {
         final json = item.toJson();
         b.update(docOf(item), {
           ItemCodec.contentField: await cipher.encryptSharedContent(
@@ -431,9 +434,9 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
 
   // ── Live updates ──────────────────────────────────────────────────────────
 
-  /// Keeps the shared items live: those shared with [uid] (new ones, edits,
-  /// unsharing, owner's trash) and the own ones that were ever shared (to
-  /// see the collaborators' edits). Call after the first load; started once
+  /// Keeps the state live: the items shared with [uid] (new ones, edits,
+  /// unsharing, owner's trash) and all the own ones (edits made on another
+  /// device, or by collaborators). Call after the first load; started once
   /// per build, ended by [cancelSharedListeners].
   void startSharedListeners(String uid) {
     if (_sharedSubs.isNotEmpty) return;
@@ -458,13 +461,10 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
             ),
       )
       ..add(
-        ownCollection
-            .where('ownerId', isEqualTo: uid)
-            .snapshots()
-            .listen(
-              (snap) => enqueue(() => _onOwnShared(uid, snap)),
-              onError: onError,
-            ),
+        ownCollection.snapshots().listen(
+          (snap) => enqueue(() => _onOwn(uid, snap)),
+          onError: onError,
+        ),
       );
   }
 
@@ -533,7 +533,7 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
     _applyLive(updates);
   }
 
-  Future<void> _onOwnShared(
+  Future<void> _onOwn(
     String uid,
     QuerySnapshot<Map<String, dynamic>> snap,
   ) async {
@@ -544,13 +544,13 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
       final doc = change.doc;
       final current = itemById(doc.id);
       if (change.type == DocumentChangeType.removed) {
-        // Deleted from another device. A document also leaves this query
-        // when an item no longer shared is saved as a plain one (without
-        // `ownerId`): that item stays, like every unshared item, which is
-        // not live.
-        if (current != null && current.isShared) updates[doc.id] = null;
+        // Deleted here or on another device.
+        if (current != null && !current.isForeignTo(uid)) {
+          updates[doc.id] = null;
+        }
         continue;
       }
+      // This device's own write, already in the state.
       if (doc.metadata.hasPendingWrites) continue;
       changed.add(doc);
       final data = await decodeDoc(doc);

@@ -150,7 +150,7 @@ void main() {
     final task = TaskModel(
       title: 'Pagare il medico',
       description: 'visita',
-      dueDate: DateTime(2026, 12, 1, 9),
+      dueDate: DateTime(2001, 3, 7, 9),
     );
     final event = CalendarEventModel(
       title: 'Colloquio',
@@ -166,7 +166,7 @@ void main() {
       await raw('users/u1/calendar_events/${event.id}'),
     );
     expect(taskDoc, isNot(contains('medico')));
-    expect(taskDoc, isNot(contains('2026-12-01')));
+    expect(taskDoc, isNot(contains('2001-03-07')));
     expect(eventDoc, isNot(contains('Colloquio')));
     expect(eventDoc, isNot(contains('Roma')));
 
@@ -391,6 +391,35 @@ void main() {
       expect(
         (await loadNotes(await bob(on: MemoryKeyStorage()))).single.content,
         'vecchia',
+      );
+    });
+
+    test('a collaborator with keys edits and leaves a note in clear', () async {
+      // u1 has no keys (encryption off): the note is shared in clear.
+      final plain = NoteModel(title: 'In chiaro', content: 'testo');
+      await db.doc('users/u1/notes/${plain.id}').set({
+        ...plain.toJson(),
+        'ownerId': 'u1',
+        'owner': {'email': 'u1@example.com', 'name': 'u1'},
+        'collaborators': ['bob'],
+        'collaboratorProfiles': {
+          'bob': {'email': 'bob@example.com', 'name': 'Bob'},
+        },
+      });
+
+      final b = await bob();
+      final mine = (await loadNotes(b)).single;
+      await b
+          .read(notesProvider.notifier)
+          .updateNote(mine.copyWith(title: 'Da Bob'));
+      final doc = await raw('users/u1/notes/${plain.id}');
+      expect(doc['title'], 'Da Bob');
+      expect(doc.containsKey('e'), isFalse);
+
+      await b.read(notesProvider.notifier).leaveNote(plain.id);
+      expect(
+        (await raw('users/u1/notes/${plain.id}'))['collaborators'],
+        isEmpty,
       );
     });
   });

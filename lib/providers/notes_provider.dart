@@ -25,10 +25,10 @@ import 'sync_provider.dart';
 
 // ─── Notes Notifier ───────────────────────────────────────────────────────────
 
-/// Notes of the signed-in user ([currentUidProvider]), loaded once from
-/// Firestore and then kept in memory with optimistic updates. Rebuilt (and
-/// reloaded) when the user changes. The state also holds the notes shared
-/// with this user, and shared notes are live (see [SharedItems]).
+/// Notes of the signed-in user ([currentUidProvider]), loaded from
+/// Firestore, kept in memory with optimistic updates and then live (see
+/// [SharedItems]). Rebuilt (and reloaded) when the user changes. The state
+/// also holds the notes shared with this user.
 class NotesNotifier extends Notifier<List<NoteModel>>
     with FirestoreListMutations<NoteModel>, SharedItems<NoteModel> {
   late String _uid;
