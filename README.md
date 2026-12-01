@@ -7,7 +7,7 @@
 **Calendar, tasks and notes for Android and the web, built with Flutter.**
 
 Your agenda, to-dos and notes in one place: calendar events, tasks with subtasks and recurrence, notes with checklists and audio, all with reminders.<br>
-Synced to your account with Firebase, with backups, PDF export, Home screen widgets, Italian and English, light and dark theme.
+Synced to your account with Firebase and end-to-end encrypted, with backups, PDF export, Home screen widgets, Italian and English, light and dark theme.
 
 [![Release](https://img.shields.io/github/v/release/ndenicolais/Taskenda?style=flat-square&color=5B5BD6&label=release)](https://github.com/ndenicolais/Taskenda/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%7C%20Web-1B1B2F?style=flat-square&logo=android&logoColor=white)](#requirements)
@@ -49,7 +49,8 @@ Synced to your account with Firebase, with backups, PDF export, Home screen widg
 | 📱 **Home screen widgets** | Scrolling lists of notes, tasks and upcoming calendar entries, and quick actions to create a note, task or event |
 | 📤 **Share to Taskenda** | Taskenda appears in Android's "Share" sheet: text and links from other apps become a new note, task or event |
 | 🔐 **Authentication** | Sign in with a Google account or email and password |
-| ☁️ **Sync** | Notes, tasks, lists, labels and events are stored on Cloud Firestore, readable only by your account and the people you share an item with, and changes made offline sync later |
+| 🛡️ **End-to-end encryption** | Notes, tasks, lists, labels and events are encrypted on your device before they are saved, readable only by you and the people you share an item with; your keys are protected by a passkey (fingerprint or screen lock, synced by your password manager) and an optional recovery code. If a passkey can't be created you can continue without encryption and turn it on later from Settings → Security |
+| ☁️ **Sync** | Notes, tasks, lists, labels and events are stored on Cloud Firestore, end-to-end encrypted and protected by security rules that let only your account and the people you share an item with access them, and changes made offline sync later |
 | 🌍 **Web app** | The same account in the browser at [taskenda21.web.app](https://taskenda21.web.app), without reminders, voice recording, widgets and automatic backups |
 | 🌍 **Multilingual** | Italian and English |
 | 🌗 **Theme** | System / Light / Dark theme |
