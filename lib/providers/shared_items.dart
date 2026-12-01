@@ -179,7 +179,10 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
     syncing.addAll(ids);
     try {
       await commitInChunks([
-        for (final item in legacy) (WriteBatch b) => writeItem(b, item),
+        // Not again in clear: a shared item whose collaborators don't all
+        // have a public key yet stays as it is until the next try.
+        for (final item in legacy)
+          (WriteBatch b) => writeItem(b, item, encryptOnly: true),
         for (final item in rekey) (WriteBatch b) => _writeRekeyed(b, item),
       ]);
     } catch (e) {
@@ -256,12 +259,19 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
   ///   [sharedPrefsCollection];
   /// - own and shared: an update leaving the sharing fields (and `keys`)
   ///   alone, so a collaborator who left meanwhile is not added back; a
-  ///   document still in clear gets a new key sealed for the collaborators;
+  ///   document still in clear gets a new key sealed for the collaborators,
+  ///   or, if one of them has no public key yet (encryption off), stays in
+  ///   clear unless [encryptOnly] (then it throws
+  ///   [MissingPublicKeyException]);
   /// - any other: the whole document, encrypted.
   ///
-  /// The rules refuse documents in clear: only a cipher that doesn't encrypt
-  /// (tests) writes them.
-  Future<void> writeItem(WriteBatch b, T item) async {
+  /// The rules refuse documents in clear, except a shared one that already
+  /// was: only a cipher that doesn't encrypt (tests) writes the others.
+  Future<void> writeItem(
+    WriteBatch b,
+    T item, {
+    bool encryptOnly = false,
+  }) async {
     if (item.isForeignTo(sharingUid)) {
       // Encrypted as the owner's document is (this user holds its item key
       // only then), not as this user's own data: an owner without keys
@@ -290,7 +300,10 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
       b.set(prefsCollection.doc(item.id), await _encodePrefs(item));
     } else if (item.isShared) {
       final json = item.toJson();
-      final encrypted = await _encryptedSharedFields(item);
+      final encrypted = await _encryptedSharedFields(
+        item,
+        encryptOnly: encryptOnly,
+      );
       final inBlob = {..._contentKeys(item), ...privateKeys};
       b.update(ownCollection.doc(item.id), {
         if (encrypted == null)
@@ -313,9 +326,14 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
 
   /// The encrypted fields for an update of the own shared [item]: with its
   /// current key, or a new one sealed for the collaborators if the document
-  /// is in clear (throws [MissingPublicKeyException] if one of them has no
-  /// public key); null with a cipher that doesn't encrypt (tests).
-  Future<Map<String, dynamic>?> _encryptedSharedFields(T item) async {
+  /// is in clear; null with a cipher that doesn't encrypt (tests), or if a
+  /// collaborator has no public key yet: the document stays in clear, and
+  /// [syncEncryption] encrypts it once they all have one. With
+  /// [encryptOnly] that case throws [MissingPublicKeyException] instead.
+  Future<Map<String, dynamic>?> _encryptedSharedFields(
+    T item, {
+    bool encryptOnly = false,
+  }) async {
     if (!cipher.encrypts) return null;
     if (_hasKey(item)) {
       return cipher.encodeContent(
@@ -326,7 +344,12 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
         privateKeys: privateKeys,
       );
     }
-    return _rotated(item);
+    try {
+      return await _rotated(item);
+    } on MissingPublicKeyException {
+      if (encryptOnly) rethrow;
+      return null;
+    }
   }
 
   /// Adds to [b] the writes deleting [item] for good; for an item shared

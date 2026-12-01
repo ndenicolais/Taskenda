@@ -295,6 +295,67 @@ void main() {
       expect(again.single.tags, ['Etichetta Bob']);
     });
 
+    test(
+      'the owner edits a note shared in clear with someone without keys',
+      () async {
+        // Shared before u1 had keys, with Bob who never set up encryption.
+        final legacy = NoteModel(title: 'Lista', content: 'pane');
+        await db.doc('users/u1/notes/${legacy.id}').set({
+          ...legacy.toJson(),
+          'ownerId': 'u1',
+          'owner': {'email': 'u1@example.com', 'name': 'u1'},
+          'collaborators': ['bob'],
+          'collaboratorProfiles': {
+            'bob': {'email': 'bob@example.com', 'name': 'Bob'},
+          },
+        });
+
+        final c = await unlocked();
+        final note = (await loadNotes(c)).single;
+        final notifier = c.read(notesProvider.notifier);
+        await notifier.updateNote(note.copyWith(title: 'Lista nuova'));
+        var doc = await raw('users/u1/notes/${legacy.id}');
+        expect(doc['title'], 'Lista nuova');
+        expect(doc.containsKey('e'), isFalse);
+        expect(doc['collaborators'], ['bob']);
+
+        await notifier.softDelete(legacy.id);
+        doc = await raw('users/u1/notes/${legacy.id}');
+        expect(doc['deletedAt'], isNotNull);
+
+        // Once Bob sets up encryption, the note gets encrypted for both.
+        (await bob()).dispose();
+        await notifier.reload();
+        doc = await encrypted('users/u1/notes/${legacy.id}');
+        expect((doc['keys'] as Map).keys, containsAll(['u1', 'bob']));
+      },
+    );
+
+    test(
+      'own encrypted notes changed on another device show up live',
+      () async {
+        final c = await unlocked();
+        await loadNotes(c);
+        final kept = NoteModel(title: 'Prima');
+        await c.read(notesProvider.notifier).addNote(kept);
+
+        final other = await unlocked();
+        await loadNotes(other);
+        await other
+            .read(notesProvider.notifier)
+            .updateNote(kept.copyWith(title: 'Dopo'));
+        await other
+            .read(notesProvider.notifier)
+            .addNote(NoteModel(title: 'Nuova'));
+        for (var i = 0; i < 50; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+
+        final titles = c.read(notesProvider).map((n) => n.title).toSet();
+        expect(titles, {'Dopo', 'Nuova'});
+      },
+    );
+
     test('nobody can be added before setting up encryption', () async {
       final c = await unlocked();
       await loadNotes(c);

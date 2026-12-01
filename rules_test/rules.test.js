@@ -87,6 +87,27 @@ describe("own data", () => {
     await assertFails(setDoc(doc(as(ALICE), `users/${ALICE}/notes/shared`), { title: "t" }));
   });
 
+  test("a user with keys updates a shared note still in clear, keeping it so", async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `users/${ALICE}/notes/legacy`), {
+        title: "Old",
+        collaborators: [CAROL],
+        collaboratorProfiles: { [CAROL]: { name: "Carol" } },
+      }));
+    const legacy = doc(as(ALICE), `users/${ALICE}/notes/legacy`);
+    await assertSucceeds(updateDoc(legacy, { title: "New", deletedAt: "now" }));
+    // Not as a way to put things in clear: unshared, new or encrypted ones.
+    await assertFails(updateDoc(legacy, { collaborators: [], title: "x" }));
+    await assertFails(setDoc(doc(as(ALICE), `users/${ALICE}/notes/y`), {
+      title: "t",
+      collaborators: [CAROL],
+    }));
+    await assertFails(updateDoc(doc(as(ALICE), `users/${ALICE}/notes/shared`), {
+      e: 0,
+      title: "t",
+    }));
+  });
+
   test("`e` = 1 without an `enc` map is refused", async () => {
     await assertFails(setDoc(doc(as(ALICE), `users/${ALICE}/notes/x`), { e: 1, enc: "x" }));
   });

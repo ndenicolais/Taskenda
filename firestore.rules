@@ -5,8 +5,9 @@ rules_version = '2';
 // Each signed-in user has full access to their own branch, except that,
 // once they have encryption keys (users/{uid}/crypto/keys), the end-to-end
 // encrypted collections accept only encrypted documents (`e` = 1 and an
-// `enc` blob, see guides/E2EE_PLAN.md). Users without keys (encryption
-// off, or skipped) keep writing in clear. On top of that:
+// `enc` blob, see guides/E2EE_PLAN.md), apart from updates of a shared item
+// still in clear. Users without keys (encryption off, or skipped) keep
+// writing in clear. On top of that:
 // - user_directory maps an email to a uid, so items can be shared by email;
 // - public_keys holds each user's encryption public key;
 // - a note, task or event can be shared: its collaborators (uids in
@@ -82,11 +83,27 @@ service cloud.firestore {
       allow read, write: if isOwner(uid);
     }
 
+    // A shared item already in clear (shared before the owner had keys,
+    // with a collaborator who still has none) and staying so: the owner can't
+    // seal its key for that collaborator, so it is encrypted only once they
+    // all have keys.
+    function staysSharedInClear() {
+      return resource.data.get('e', 0) != 1
+        && request.resource.data.get('e', 0) != 1
+        && resource.data.get('collaborators', []).size() > 0
+        && request.resource.data.get('collaborators', []).size() > 0;
+    }
+
     match /users/{uid}/{collection}/{docId} {
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
+      allow create: if isOwner(uid)
         && (!(collection in encryptedCollections())
           || staysEncrypted()
+          || !hasKeys(uid));
+      allow update: if isOwner(uid)
+        && (!(collection in encryptedCollections())
+          || staysEncrypted()
+          || staysSharedInClear()
           || !hasKeys(uid));
     }
 
