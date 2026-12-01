@@ -70,6 +70,17 @@ class _SpeedDialFabState extends State<SpeedDialFab>
     setState(() => _open = false);
   }
 
+  /// Closes without the reverse animation, before an item navigates away:
+  /// an instant push (the web) takes this screen offstage at once and
+  /// pauses its ticker, so the animated close would never complete and the
+  /// overlay, which the Navigator keeps above every route, would stay on
+  /// top of the opened page.
+  void _closeNow() {
+    _ctrl.value = 0;
+    _removeOverlay();
+    setState(() => _open = false);
+  }
+
   void _removeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
@@ -181,7 +192,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
                           child: FloatingActionButton.extended(
                             heroTag: 'fab_item_$i',
                             onPressed: () {
-                              _close();
+                              _closeNow();
                               item.onTap();
                             },
                             icon: Icon(item.icon),
