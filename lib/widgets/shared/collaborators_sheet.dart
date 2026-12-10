@@ -16,6 +16,7 @@ import '../../models/sharing.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calendar_provider.dart';
 import '../../providers/notes_provider.dart';
+import '../../providers/past_share_members_provider.dart';
 import '../../providers/sharing_provider.dart';
 import '../../providers/tasks_provider.dart';
 import '../../screens/auth/login_validators.dart';
@@ -118,8 +119,8 @@ class _CollaboratorsSheetState extends ConsumerState<CollaboratorsSheet> {
     ShareError.noEncryption => context.l10n.shareErrorNoEncryption,
   };
 
-  Future<void> _add() async {
-    final email = _emailController.text.trim();
+  Future<void> _add([String? picked]) async {
+    final email = picked ?? _emailController.text.trim();
     final invalid = validateEmail(context.l10n, email);
     if (invalid != null) {
       setState(() => _error = invalid);
@@ -190,6 +191,15 @@ class _CollaboratorsSheetState extends ConsumerState<CollaboratorsSheet> {
       ShareKind.event => l10n.shareEventPersonalInfo,
     };
     final outline = Theme.of(context).colorScheme.outline;
+    // People already shared with elsewhere, not yet on this item.
+    final onItem = {owner?.uid, for (final c in note.collaborators) c.uid};
+    final suggestions =
+        isOwner
+            ? ref
+                .watch(pastShareMembersProvider)
+                .where((m) => !onItem.contains(m.uid))
+                .toList()
+            : const <ShareMember>[];
 
     String nameOf(ShareMember m) =>
         m.uid == uid ? l10n.shareYouSuffix(m.label) : m.label;
@@ -247,6 +257,29 @@ class _CollaboratorsSheetState extends ConsumerState<CollaboratorsSheet> {
                   onSubmitted: (_) => _add(),
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                if (suggestions.isNotEmpty) ...[
+                  Text(
+                    l10n.shareSuggestions,
+                    style: TextStyle(fontSize: AppFontSizes.sm, color: outline),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final m in suggestions)
+                        Tooltip(
+                          message: m.email,
+                          child: ActionChip(
+                            avatar: MemberAvatar(member: m, radius: 12),
+                            label: Text(m.label),
+                            onPressed: _busy ? null : () => _add(m.email),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ] else if (_error != null)
                 Text(
                   _error!,
