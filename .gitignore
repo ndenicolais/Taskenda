@@ -66,6 +66,7 @@ deploy_web.ps1
 # Local AI assistant context (not shared with the team)
 CLAUDE.md
 TASKS.md
+.claude/
 
 # Generic guides shared across my apps (kept locally)
 /guides/
