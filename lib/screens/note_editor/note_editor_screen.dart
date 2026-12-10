@@ -8,6 +8,8 @@
 // Contact: ndn21dev@gmail.com
 // GitHub: https://github.com/ndenicolais
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -73,6 +75,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   late FocusNode _titleFocusNode;
   late FocusNode _contentFocusNode;
   bool _isApplyingUndoRedo = false;
+  Timer? _idleCommitTimer;
 
   String _lastTitle = '';
   String _lastContent = '';
@@ -105,8 +108,21 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     }
   }
 
+  /// Every way out of the editor (app bar arrow, system back button or
+  /// gesture) saves the text still unsaved, not only the pops PopScope sees.
+  @override
+  void deactivate() {
+    if (_hasUnsavedText) _save();
+    super.deactivate();
+  }
+
+  bool get _hasUnsavedText =>
+      _titleController.text.trim() != _note.title ||
+      _contentController.markdown.trim() != _note.content;
+
   @override
   void dispose() {
+    _idleCommitTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _titleController.removeListener(_onTitleTextChanged);
@@ -168,23 +184,42 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   void _onTitleTextChanged() {
     if (_isApplyingUndoRedo) return;
-    final current = _titleController.text;
-    if (_endsWithWordBoundary(current)) {
-      _commitTitleChange(current);
+    if (_typedWordBoundary(_titleController.value)) {
+      _commitTitleChange(_titleController.text);
+    } else {
+      _scheduleIdleCommit();
     }
   }
 
   void _onContentTextChanged() {
     if (_isApplyingUndoRedo) return;
-    final current = _contentController.markdown;
-    if (_endsWithWordBoundary(current)) {
-      _commitContentChange(current);
+    if (_typedWordBoundary(_contentController.value)) {
+      _commitContentChange(_contentController.markdown);
+    } else {
+      _scheduleIdleCommit();
     }
   }
 
-  bool _endsWithWordBoundary(String text) {
-    if (text.isEmpty) return false;
-    final last = text[text.length - 1];
+  /// A pause in typing commits what was written so far, so an edit in the
+  /// middle of a word (or of the text) can be undone too.
+  void _scheduleIdleCommit() {
+    _idleCommitTimer?.cancel();
+    _idleCommitTimer = Timer(const Duration(milliseconds: 700), _commitPending);
+  }
+
+  void _commitPending() {
+    _idleCommitTimer?.cancel();
+    if (!mounted) return;
+    _commitTitleChange(_titleController.text);
+    _commitContentChange(_contentController.markdown);
+  }
+
+  /// Whether the character just before the cursor ends a word: the edit is
+  /// where the cursor is, not necessarily at the end of the text.
+  bool _typedWordBoundary(TextEditingValue value) {
+    final cursor = value.selection.baseOffset;
+    if (cursor <= 0 || cursor > value.text.length) return false;
+    final last = value.text[cursor - 1];
     return last == ' ' ||
         last == '\n' ||
         last == '.' ||
@@ -298,6 +333,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   // ─── Undo / Redo ──────────────────────────────────────────────────────────
 
   void _performUndo() {
+    // What was typed since the last commit is the first step to undo.
+    _commitPending();
     _isApplyingUndoRedo = true;
     final undoneNote = _controller.performUndo();
     if (undoneNote != null) {
