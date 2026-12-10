@@ -4664,6 +4664,12 @@ abstract class AppLocalizations {
   /// **'Aggiungi'**
   String get shareAdd;
 
+  /// No description provided for @shareSuggestions.
+  ///
+  /// In it, this message translates to:
+  /// **'Persone già scelte'**
+  String get shareSuggestions;
+
   /// No description provided for @shareOwner.
   ///
   /// In it, this message translates to:

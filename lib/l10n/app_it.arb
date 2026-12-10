@@ -1014,6 +1014,7 @@
   "shareCollaboratorsTitle": "Collaboratori",
   "shareEmailHint": "Email di chi usa Taskenda",
   "shareAdd": "Aggiungi",
+  "shareSuggestions": "Persone già scelte",
   "shareOwner": "Proprietario",
   "shareYouSuffix": "{name} (tu)",
   "@shareYouSuffix": {"placeholders": {"name": {"type": "String"}}},

@@ -2680,6 +2680,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shareAdd => 'Aggiungi';
 
   @override
+  String get shareSuggestions => 'Persone già scelte';
+
+  @override
   String get shareOwner => 'Proprietario';
 
   @override

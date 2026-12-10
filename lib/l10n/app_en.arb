@@ -806,6 +806,7 @@
   "shareCollaboratorsTitle": "Collaborators",
   "shareEmailHint": "Email of a Taskenda user",
   "shareAdd": "Add",
+  "shareSuggestions": "People you already picked",
   "shareOwner": "Owner",
   "shareYouSuffix": "{name} (you)",
   "@shareYouSuffix": {"placeholders": {"name": {"type": "String"}}},

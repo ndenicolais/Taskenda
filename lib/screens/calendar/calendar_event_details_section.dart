@@ -44,6 +44,7 @@ class CalendarEventDetailsSection extends StatelessWidget {
     required this.onPickEndTime,
     required this.onClearEndTime,
     required this.onChanged,
+    this.onToday,
   });
 
   final CalendarEventModel event;
@@ -65,6 +66,10 @@ class CalendarEventDetailsSection extends StatelessWidget {
   final VoidCallback onPickEndTime;
   final VoidCallback onClearEndTime;
   final ValueChanged<CalendarEventModel> onChanged;
+
+  /// When set, a "Today" button next to the date moves the event to today
+  /// (a duplicate of an old event).
+  final VoidCallback? onToday;
 
   /// Sets the kind (birthday and name day exclude each other). Turning one
   /// on makes the event a yearly all-day one alerting the day before and on
@@ -123,6 +128,13 @@ class CalendarEventDetailsSection extends StatelessWidget {
           leading: const Icon(Icons.calendar_today_outlined),
           title: Text(DateFormat('EEEE, dd MMMM yyyy').format(event.startTime)),
           subtitle: Text(formatEventTimeRange(context.l10n, event)),
+          trailing:
+              onToday == null
+                  ? null
+                  : TextButton(
+                    onPressed: onToday,
+                    child: Text(context.l10n.commonToday),
+                  ),
           onTap: onPickDateTime,
         ),
         if (!event.isAllDay)

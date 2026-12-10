@@ -2662,6 +2662,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareAdd => 'Add';
 
   @override
+  String get shareSuggestions => 'People you already picked';
+
+  @override
   String get shareOwner => 'Owner';
 
   @override

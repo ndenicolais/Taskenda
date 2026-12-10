@@ -262,6 +262,20 @@ class _CalendarEventEditorScreenState
     Navigator.pop(context);
   }
 
+  /// A duplicate's "Today": same time and duration, today's date.
+  void _moveToToday() {
+    final now = DateTime.now();
+    final s = _event.startTime;
+    final start = DateTime(now.year, now.month, now.day, s.hour, s.minute);
+    setState(
+      () =>
+          _event = _event.copyWith(
+            startTime: start,
+            endTime: start.add(_event.endTime.difference(s)),
+          ),
+    );
+  }
+
   void _save({bool force = false}) {
     if (_softDeleted) return;
     if (_isNew && _isEmpty() && !force) return;
@@ -506,6 +520,11 @@ class _CalendarEventEditorScreenState
               allDayAlertMinutes: ref.watch(defaultAlertTimeProvider),
               dayBeforeAlertMinutes: ref.watch(dayBeforeAlertTimeProvider),
               onPickDateTime: _openDateTimePicker,
+              onToday:
+                  widget.isDuplicate &&
+                          !DateUtils.isSameDay(_event.startTime, DateTime.now())
+                      ? _moveToToday
+                      : null,
               onPickEndTime: _pickEndTime,
               onClearEndTime: _clearEndTime,
               onChanged: (e) => setState(() => _event = e),
