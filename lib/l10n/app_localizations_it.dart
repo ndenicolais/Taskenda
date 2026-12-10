@@ -69,6 +69,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get changelog_section_security => 'Sicurezza';
 
   @override
+  String get changelog_b2_1 =>
+      'Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi';
+
+  @override
+  String get changelog_b2_2 =>
+      'Scegliendo i partecipanti trovi subito le persone con cui hai già condiviso qualcosa';
+
+  @override
+  String get changelog_b2_3 =>
+      'Annulla e Ripeti funzionano su tutte le note, anche modificando il testo a metà';
+
+  @override
+  String get changelog_b2_4 =>
+      'Le modifiche a una nota non si perdono più chiudendola con il tasto indietro del telefono';
+
+  @override
   String get commonCancel => 'Annulla';
 
   @override

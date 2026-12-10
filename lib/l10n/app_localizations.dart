@@ -212,6 +212,30 @@ abstract class AppLocalizations {
   /// **'Sicurezza'**
   String get changelog_section_security;
 
+  /// No description provided for @changelog_b2_1.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi'**
+  String get changelog_b2_1;
+
+  /// No description provided for @changelog_b2_2.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegliendo i partecipanti trovi subito le persone con cui hai già condiviso qualcosa'**
+  String get changelog_b2_2;
+
+  /// No description provided for @changelog_b2_3.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla e Ripeti funzionano su tutte le note, anche modificando il testo a metà'**
+  String get changelog_b2_3;
+
+  /// No description provided for @changelog_b2_4.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche a una nota non si perdono più chiudendola con il tasto indietro del telefono'**
+  String get changelog_b2_4;
+
   /// No description provided for @commonCancel.
   ///
   /// In it, this message translates to:

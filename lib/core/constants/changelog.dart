@@ -51,6 +51,16 @@ class ChangelogEntry {
 /// Newest build first; the top entry must match `appBuildNumber`. Bullet
 /// texts are the `changelog_b<build>_<N>` keys of `lib/l10n/app_*.arb`.
 final List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry(
+    build: 2,
+    date: DateTime(2026, 12, 10),
+    items: [
+      ChangelogItem(ChangeType.added, (l) => l.changelog_b2_1),
+      ChangelogItem(ChangeType.improved, (l) => l.changelog_b2_2),
+      ChangelogItem(ChangeType.fixed, (l) => l.changelog_b2_3),
+      ChangelogItem(ChangeType.fixed, (l) => l.changelog_b2_4),
+    ],
+  ),
   // First release of Taskenda: no changes to list yet.
   ChangelogEntry(build: 1, date: DateTime(2026, 11, 25), items: const []),
 ];

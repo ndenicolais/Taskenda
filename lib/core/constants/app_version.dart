@@ -10,4 +10,4 @@
 
 /// Must match `version: <appVersion>+<appBuildNumber>` in `pubspec.yaml`.
 const appVersion = '1.0.0';
-const appBuildNumber = 1;
+const appBuildNumber = 2;

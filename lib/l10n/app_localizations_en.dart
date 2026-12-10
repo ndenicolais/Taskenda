@@ -69,6 +69,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changelog_section_security => 'Security';
 
   @override
+  String get changelog_b2_1 =>
+      'You can duplicate an event: it opens already filled in, with a button to move it to today';
+
+  @override
+  String get changelog_b2_2 =>
+      'When picking participants, the people you already shared something with are right there';
+
+  @override
+  String get changelog_b2_3 =>
+      'Undo and Redo work on every note, also when editing in the middle of the text';
+
+  @override
+  String get changelog_b2_4 =>
+      'Changes to a note are no longer lost when closing it with the phone\'s back button';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
