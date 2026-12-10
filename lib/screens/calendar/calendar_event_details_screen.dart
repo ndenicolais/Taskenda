@@ -190,6 +190,16 @@ class _CalendarEventDetailsScreenState
                 ),
           ),
           IconButton(
+            icon: const Icon(Icons.content_copy_outlined),
+            tooltip: l10n.calendarDuplicateEvent,
+            onPressed:
+                () => AppNav.duplicateEvent(
+                  context,
+                  event,
+                  occurrence: widget.occurrence,
+                ),
+          ),
+          IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l10n.calendarDeleteEvent,
             onPressed: () => _delete(event),

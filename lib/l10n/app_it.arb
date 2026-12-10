@@ -531,6 +531,7 @@
   "calendarEntryTypeEvent": "Evento",
   "calendarEntryTypeTask": "Task",
   "calendarDeleteEvent": "Elimina evento",
+  "calendarDuplicateEvent": "Duplica evento",
   "calendarDeleteEventConfirm": "Vuoi spostare questo evento nel cestino?",
   "calendarEventTrashed": "Evento spostato nel cestino",
   "calendarEventsTrashed": "{count, plural, =1{1 evento spostato nel cestino} other{{count} eventi spostati nel cestino}}",

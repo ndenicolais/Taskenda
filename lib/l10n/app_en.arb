@@ -476,6 +476,7 @@
   "calendarEntryTypeEvent": "Event",
   "calendarEntryTypeTask": "Task",
   "calendarDeleteEvent": "Delete event",
+  "calendarDuplicateEvent": "Duplicate event",
   "calendarDeleteEventConfirm": "Move this event to the trash?",
   "calendarEventTrashed": "Event moved to trash",
   "calendarEventsTrashed": "{count, plural, =1{1 event moved to trash} other{{count} events moved to trash}}",

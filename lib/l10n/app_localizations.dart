@@ -2918,6 +2918,12 @@ abstract class AppLocalizations {
   /// **'Elimina evento'**
   String get calendarDeleteEvent;
 
+  /// No description provided for @calendarDuplicateEvent.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplica evento'**
+  String get calendarDuplicateEvent;
+
   /// No description provided for @calendarDeleteEventConfirm.
   ///
   /// In it, this message translates to:

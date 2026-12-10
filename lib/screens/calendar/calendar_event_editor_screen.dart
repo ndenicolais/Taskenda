@@ -43,8 +43,14 @@ class CalendarEventEditorScreen extends ConsumerStatefulWidget {
     super.key,
     required this.event,
     this.occurrence,
+    this.isDuplicate = false,
   });
   final CalendarEventModel event;
+
+  /// [event] is a copy of an existing event (see
+  /// [CalendarEventModel.duplicate]): a new event that keeps its alert and
+  /// shows neither the event / task switch nor the templates.
+  final bool isDuplicate;
 
   /// The day the event was opened from in the calendar: for a recurring
   /// event the editor shows that occurrence and, on leaving with changes,
@@ -74,6 +80,10 @@ class _CalendarEventEditorScreenState
   /// The occurrence as opened, to tell whether anything was changed.
   String _occurrenceBaseline = '';
 
+  /// A duplicate as opened: left unchanged, it is discarded instead of
+  /// saved.
+  String? _duplicateBaseline;
+
   /// Set while the "this event / whole series" choice is open.
   bool _choosingScope = false;
 
@@ -84,7 +94,7 @@ class _CalendarEventEditorScreenState
     // Verifichiamo se l'evento esiste già nel provider
     _isNew = ref.read(calendarProvider).every((e) => e.id != _event.id);
     // A new timed event starts with the alert chosen in Settings.
-    if (_isNew && !_event.isAllDay) {
+    if (_isNew && !_event.isAllDay && !widget.isDuplicate) {
       _event = _event.copyWith(
         alertMinutesBefore: ref.read(eventAlertOffsetProvider),
       );
@@ -105,6 +115,7 @@ class _CalendarEventEditorScreenState
     _descriptionController = TextEditingController(text: _event.description);
     _locationController = TextEditingController(text: _event.location);
     _locationHistory = _otherLocations();
+    if (widget.isDuplicate) _duplicateBaseline = _contentKey(_edited());
 
     // A new event starts with the cursor in the title.
     if (_isNew) focusAfterRouteTransition(context, _titleFocusNode);
@@ -254,6 +265,9 @@ class _CalendarEventEditorScreenState
   void _save({bool force = false}) {
     if (_softDeleted) return;
     if (_isNew && _isEmpty() && !force) return;
+    if (_isNew && !force && _contentKey(_edited()) == _duplicateBaseline) {
+      return;
+    }
 
     final now = DateTime.now();
     final edited = _edited().copyWith(updatedAt: now);
@@ -462,7 +476,7 @@ class _CalendarEventEditorScreenState
                 border: InputBorder.none,
               ),
             ),
-            if (_isNew)
+            if (_isNew && !widget.isDuplicate)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: CalendarEntryTypeSelector(
@@ -470,7 +484,7 @@ class _CalendarEventEditorScreenState
                   onChanged: (_) => _switchToTask(),
                 ),
               ),
-            if (_isNew)
+            if (_isNew && !widget.isDuplicate)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: EventTemplateChips(onPicked: _applyTemplate),

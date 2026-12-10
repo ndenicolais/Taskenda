@@ -1516,6 +1516,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get calendarDeleteEvent => 'Elimina evento';
 
   @override
+  String get calendarDuplicateEvent => 'Duplica evento';
+
+  @override
   String get calendarDeleteEventConfirm =>
       'Vuoi spostare questo evento nel cestino?';
 

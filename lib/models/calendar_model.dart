@@ -210,6 +210,41 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     );
   }
 
+  /// A new copy of this event to fill the creation form with (like Google
+  /// Calendar's "Duplicate"): another id, the user's own (not shared, not
+  /// from an imported calendar), not pinned, archived or trashed, and with
+  /// no excluded days. Opened from an occurrence ([occurrence], the day it
+  /// was tapped on), it starts on that day at the same time.
+  CalendarEventModel duplicate({DateTime? occurrence}) {
+    var start = startTime;
+    final day = occurrence;
+    if (day != null && recurrence != RecurrenceType.none) {
+      start = DateTime(day.year, day.month, day.day, start.hour, start.minute);
+    }
+    return CalendarEventModel(
+      title: title,
+      description: description,
+      location: location,
+      color: color,
+      texture: texture,
+      icon: icon,
+      startTime: start,
+      endTime: start.add(endTime.difference(startTime)),
+      isAllDay: isAllDay,
+      isBirthday: isBirthday,
+      isNameDay: isNameDay,
+      recurrence: recurrence,
+      recurrenceEndDate: recurrenceEndDate,
+      recurrenceInterval: recurrenceInterval,
+      recurrenceWeekdays: [...recurrenceWeekdays],
+      recurrenceMonthWeek: recurrenceMonthWeek,
+      alertSameDay: alertSameDay,
+      alertDayBefore: alertDayBefore,
+      alertMinutesBefore: alertMinutesBefore,
+      tags: [...tags],
+    );
+  }
+
   CalendarEventModel copyWith({
     String? title,
     String? description,

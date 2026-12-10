@@ -108,10 +108,17 @@ class TaskEditorArgs {
 /// day of the calendar: the occurrence tapped, so the changes to a
 /// recurring event can apply to that occurrence only.
 class EventEditorArgs {
-  const EventEditorArgs(this.event, {this.occurrence});
+  const EventEditorArgs(
+    this.event, {
+    this.occurrence,
+    this.isDuplicate = false,
+  });
 
   final CalendarEventModel event;
   final DateTime? occurrence;
+
+  /// [event] is a copy to create (see [AppNav.duplicateEvent]).
+  final bool isDuplicate;
 }
 
 /// Builds every named route. A missing or wrongly typed argument for a
@@ -209,6 +216,7 @@ abstract final class AppRouter {
         (_) => CalendarEventEditorScreen(
           event: args.event,
           occurrence: args.occurrence,
+          isDuplicate: args.isDuplicate,
         ),
       AppRoutes.taskDetails when args is TaskModel =>
         (_) => TaskDetailsScreen(task: args),
@@ -378,6 +386,22 @@ abstract final class AppNav {
         occurrence == null
             ? event
             : EventEditorArgs(event, occurrence: occurrence),
+  );
+
+  /// The duplicate button of the event details: the creation form, filled
+  /// in with a copy of [event] ([CalendarEventModel.duplicate]), takes the
+  /// details' place, like [editEvent].
+  static Future<void> duplicateEvent(
+    BuildContext context,
+    CalendarEventModel event, {
+    DateTime? occurrence,
+  }) => Navigator.pushReplacementNamed(
+    context,
+    AppRoutes.event,
+    arguments: EventEditorArgs(
+      event.duplicate(occurrence: occurrence),
+      isDuplicate: true,
+    ),
   );
 
   /// Opens a saved task in read-only view, with a pencil to edit it.
