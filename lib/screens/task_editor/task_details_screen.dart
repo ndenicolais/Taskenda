@@ -27,6 +27,7 @@ import '../../widgets/shared/error_feedback.dart';
 import '../tasks/task_delete.dart';
 import 'task_info_section.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 /// Read-only view of a saved task, opened by tapping it (like Google
 /// Calendar / Tasks): the pencil opens [TaskEditorScreen]. Follows the task
@@ -118,143 +119,151 @@ class _TaskDetailsScreenState extends ConsumerState<TaskDetailsScreen> {
     final completedSubtasks = task.subtasks.where((s) => s.isCompleted).length;
     final dueDate = _shownDueDate(task);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.taskEditorTitle),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            tooltip: l10n.shareCollaboratorsTitle,
-            onPressed: () => _showCollaborators(task),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.commonEdit,
-            onPressed:
-                () => AppNav.editTask(
-                  context,
-                  task,
-                  occurrence: widget.occurrence,
-                ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.tasksDeleteTask,
-            onPressed: () => _delete(task),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  task.title.isEmpty ? l10n.commonUntitled : task.title,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.headline,
-                    fontWeight: FontWeight.bold,
-                    color: task.title.isEmpty ? muted : null,
-                    decoration:
-                        task.isCompleted ? TextDecoration.lineThrough : null,
+    return MarkSharedSeen(
+      item: current,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.taskEditorTitle),
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              tooltip: l10n.shareCollaboratorsTitle,
+              onPressed: () => _showCollaborators(task),
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.commonEdit,
+              onPressed:
+                  () => AppNav.editTask(
+                    context,
+                    task,
+                    occurrence: widget.occurrence,
+                  ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.tasksDeleteTask,
+              onPressed: () => _delete(task),
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    task.title.isEmpty ? l10n.commonUntitled : task.title,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.headline,
+                      fontWeight: FontWeight.bold,
+                      color: task.title.isEmpty ? muted : null,
+                      decoration:
+                          task.isCompleted ? TextDecoration.lineThrough : null,
+                    ),
                   ),
                 ),
+                if (task.isSpecial)
+                  const Padding(
+                    padding: EdgeInsets.only(left: AppSpacing.sm, top: 4),
+                    child: Icon(Icons.star, color: AppColors.secondary),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (task.isCompleted)
+              DetailRow(
+                icon: Icons.check_circle,
+                iconColor: AppColors.success,
+                child: Text(l10n.tasksCompleted),
               ),
-              if (task.isSpecial)
-                const Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.sm, top: 4),
-                  child: Icon(Icons.star, color: AppColors.secondary),
+            if (dueDate != null)
+              DetailRow(
+                // The alarm marks a due time, which notifies.
+                icon:
+                    task.hasDueTime
+                        ? Icons.alarm
+                        : Icons.calendar_today_outlined,
+                child: Text(
+                  DateFormat(
+                    task.hasDueTime
+                        ? 'EEEE d MMMM yyyy, HH:mm'
+                        : 'EEEE d MMMM yyyy',
+                  ).format(dueDate),
+                ),
+              ),
+            if (task.recurrence != RecurrenceType.none)
+              DetailRow(
+                icon: Icons.repeat,
+                child: Text(recurrenceLabel(l10n, task.recurrence)),
+              ),
+            if (task.listId != null)
+              DetailRow(
+                icon: Icons.playlist_add_check,
+                child: Text(
+                  _listName(ref, task.listId!, l10n.tasksUnknownList),
+                ),
+              ),
+            if (task.description.isNotEmpty)
+              DetailRow(
+                icon: Icons.notes,
+                child: SelectableText(task.description),
+              ),
+            if (members.isNotEmpty)
+              CollaboratorsSection(
+                members: members,
+                onTap: () => _showCollaborators(task),
+              ),
+            if (task.subtasks.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.taskEditorSubtasks(
+                  completedSubtasks,
+                  task.subtasks.length,
+                ),
+                style: theme.textTheme.titleSmall,
+              ),
+              for (var i = 0; i < task.subtasks.length; i++)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: task.subtasks[i].isCompleted,
+                  onChanged: (_) => _toggleSubtask(task, i),
+                  title: Text(
+                    task.subtasks[i].title,
+                    style: TextStyle(
+                      decoration:
+                          task.subtasks[i].isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                    ),
+                  ),
                 ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (task.isCompleted)
-            DetailRow(
-              icon: Icons.check_circle,
-              iconColor: AppColors.success,
-              child: Text(l10n.tasksCompleted),
-            ),
-          if (dueDate != null)
-            DetailRow(
-              // The alarm marks a due time, which notifies.
-              icon:
-                  task.hasDueTime ? Icons.alarm : Icons.calendar_today_outlined,
-              child: Text(
-                DateFormat(
-                  task.hasDueTime
-                      ? 'EEEE d MMMM yyyy, HH:mm'
-                      : 'EEEE d MMMM yyyy',
-                ).format(dueDate),
-              ),
-            ),
-          if (task.recurrence != RecurrenceType.none)
-            DetailRow(
-              icon: Icons.repeat,
-              child: Text(recurrenceLabel(l10n, task.recurrence)),
-            ),
-          if (task.listId != null)
-            DetailRow(
-              icon: Icons.playlist_add_check,
-              child: Text(_listName(ref, task.listId!, l10n.tasksUnknownList)),
-            ),
-          if (task.description.isNotEmpty)
-            DetailRow(
-              icon: Icons.notes,
-              child: SelectableText(task.description),
-            ),
-          if (members.isNotEmpty)
-            CollaboratorsSection(
-              members: members,
-              onTap: () => _showCollaborators(task),
-            ),
-          if (task.subtasks.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             Text(
-              l10n.taskEditorSubtasks(completedSubtasks, task.subtasks.length),
-              style: theme.textTheme.titleSmall,
+              lastModifiedText(context, task, ref.watch(currentUidProvider)),
+              style: TextStyle(fontSize: AppFontSizes.sm, color: muted),
             ),
-            for (var i = 0; i < task.subtasks.length; i++)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: task.subtasks[i].isCompleted,
-                onChanged: (_) => _toggleSubtask(task, i),
-                title: Text(
-                  task.subtasks[i].title,
-                  style: TextStyle(
-                    decoration:
-                        task.subtasks[i].isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
-                  ),
-                ),
-              ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.commonLastModified(
-              DateFormat('dd MMM, HH:mm').format(task.updatedAt),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: FilledButton.tonalIcon(
+              icon: Icon(task.isCompleted ? Icons.replay : Icons.check),
+              label: Text(
+                task.isCompleted ? l10n.tasksReopen : l10n.tasksComplete,
+              ),
+              onPressed:
+                  () => notifyOnError(
+                    ref.read(tasksProvider.notifier).toggleComplete(task.id),
+                    context,
+                  ),
             ),
-            style: TextStyle(fontSize: AppFontSizes.sm, color: muted),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: FilledButton.tonalIcon(
-            icon: Icon(task.isCompleted ? Icons.replay : Icons.check),
-            label: Text(
-              task.isCompleted ? l10n.tasksReopen : l10n.tasksComplete,
-            ),
-            onPressed:
-                () => notifyOnError(
-                  ref.read(tasksProvider.notifier).toggleComplete(task.id),
-                  context,
-                ),
           ),
         ),
       ),

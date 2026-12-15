@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Se tu e un\'altra persona modificate la stessa nota condivisa nello stesso momento, le modifiche di entrambi vengono unite invece di sovrascriversi'**
   String get changelog_b3_2;
 
+  /// No description provided for @changelog_b3_3.
+  ///
+  /// In it, this message translates to:
+  /// **'Note, attività ed eventi condivisi mostrano un pallino quando un\'altra persona li ha modificati, finché non li apri; aprendoli vedi chi ha fatto l\'ultima modifica'**
+  String get changelog_b3_3;
+
   /// No description provided for @changelog_b2_1.
   ///
   /// In it, this message translates to:
@@ -1399,6 +1405,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ultima modifica: {date}'**
   String commonLastModified(String date);
+
+  /// No description provided for @commonLastModifiedBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima modifica di {name}: {date}'**
+  String commonLastModifiedBy(String name, String date);
 
   /// No description provided for @tasksSearchHint.
   ///
@@ -4789,6 +4801,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Condiviso'**
   String get shareSharedLabel;
+
+  /// No description provided for @shareUnseenEditLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Condiviso, con modifiche nuove'**
+  String get shareUnseenEditLabel;
 
   /// No description provided for @shareNotificationChannelName.
   ///

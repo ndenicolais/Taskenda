@@ -21,6 +21,7 @@ import '../../widgets/shared/error_feedback.dart';
 import '../../widgets/shared/swipe_actions.dart';
 import 'task_delete.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 /// A task row: checkbox, title, up to 3 lines of description and the
 /// notification time (if set), star and overflow menu, with
@@ -93,11 +94,10 @@ class TaskItem extends ConsumerWidget {
             if (task.isShared)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: Icon(
-                  Icons.people_outline,
+                child: SharedIcon(
+                  item: task,
                   size: 16,
                   color: cs.onSurfaceVariant,
-                  semanticLabel: l10n.shareSharedLabel,
                 ),
               ),
             Expanded(

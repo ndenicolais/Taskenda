@@ -81,7 +81,12 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
   // null.
   Color? calendarColor;
   final DateTime createdAt;
+  @override
   DateTime updatedAt;
+
+  /// Uid of who last changed the shared content (see [Shareable.updatedBy]).
+  @override
+  String? updatedBy;
   @override
   DateTime? deletedAt;
 
@@ -119,6 +124,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     this.calendarColor,
     DateTime? createdAt,
     DateTime? updatedAt,
+    this.updatedBy,
     this.deletedAt,
     this.sharing = Sharing.none,
   }) : id = id ?? const Uuid().v4(),
@@ -276,6 +282,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     List<String>? tags,
     String? calendarId,
     DateTime? updatedAt,
+    String? updatedBy,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
   }) {
@@ -314,12 +321,17 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       calendarColor: calendarColor,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       sharing: sharing,
     );
   }
 
   // ─── Sharing ──────────────────────────────────────────────────────────────
+
+  @override
+  CalendarEventModel withLastEdit(String uid, DateTime at) =>
+      copyWith(updatedBy: uid, updatedAt: at);
 
   @override
   CalendarEventModel withSharing(Sharing sharing) => CalendarEventModel(
@@ -350,6 +362,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     calendarId: calendarId,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    updatedBy: updatedBy,
     deletedAt: deletedAt,
     sharing: sharing,
   );
@@ -375,6 +388,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     'recurrenceMonthWeek',
     'recurrenceExceptions',
     'updatedAt',
+    'updatedBy',
   ];
 
   @override
@@ -382,6 +396,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
 
   @override
   List<String> get optionalKeys => const [
+    'updatedBy',
     'location',
     'color',
     'texture',
@@ -439,6 +454,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
       tags: (p['tags'] as List<dynamic>?)?.cast<String>() ?? [],
       createdAt: createdAt,
       updatedAt: updatedAt,
+      updatedBy: updatedBy,
       deletedAt:
           p['deletedAt'] != null
               ? DateTime.parse(p['deletedAt'] as String)
@@ -480,6 +496,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
     if (calendarId != null) 'calendarId': calendarId,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
+    if (updatedBy != null) 'updatedBy': updatedBy,
     if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
   };
 
@@ -535,6 +552,7 @@ class CalendarEventModel with Shareable<CalendarEventModel> {
             json['deletedAt'] != null
                 ? DateTime.parse(json['deletedAt'] as String)
                 : null,
+        updatedBy: json['updatedBy'] as String?,
         sharing: Sharing.fromJson(json),
       );
 }

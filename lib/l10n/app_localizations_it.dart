@@ -77,6 +77,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Se tu e un\'altra persona modificate la stessa nota condivisa nello stesso momento, le modifiche di entrambi vengono unite invece di sovrascriversi';
 
   @override
+  String get changelog_b3_3 =>
+      'Note, attività ed eventi condivisi mostrano un pallino quando un\'altra persona li ha modificati, finché non li apri; aprendoli vedi chi ha fatto l\'ultima modifica';
+
+  @override
   String get changelog_b2_1 =>
       'Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi';
 
@@ -704,6 +708,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String commonLastModified(String date) {
     return 'Ultima modifica: $date';
+  }
+
+  @override
+  String commonLastModifiedBy(String name, String date) {
+    return 'Ultima modifica di $name: $date';
   }
 
   @override
@@ -2754,6 +2763,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareSharedLabel => 'Condiviso';
+
+  @override
+  String get shareUnseenEditLabel => 'Condiviso, con modifiche nuove';
 
   @override
   String get shareNotificationChannelName => 'Note condivise';

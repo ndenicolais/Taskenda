@@ -33,6 +33,7 @@ import '../../widgets/shared/detail_row.dart';
 import '../../widgets/shared/error_feedback.dart';
 import 'calendar_event_style.dart';
 import 'calendar_event_tile.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 /// Read-only view of a saved event, opened by tapping it (like Google
 /// Calendar): the pencil opens [CalendarEventEditorScreen]. Follows the
@@ -169,141 +170,144 @@ class _CalendarEventDetailsScreenState
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.calendarEventTitle),
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            tooltip: l10n.calendarParticipants,
-            onPressed: () => _showCollaborators(event),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.commonEdit,
-            onPressed:
-                () => AppNav.editEvent(
-                  context,
-                  event,
-                  occurrence: widget.occurrence,
-                ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.content_copy_outlined),
-            tooltip: l10n.calendarDuplicateEvent,
-            onPressed:
-                () => AppNav.duplicateEvent(
-                  context,
-                  event,
-                  occurrence: widget.occurrence,
-                ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.calendarDeleteEvent,
-            onPressed: () => _delete(event),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 18,
-                height: 18,
-                margin: const EdgeInsets.only(top: 7, right: AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: style.accent,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  event.title.isEmpty ? l10n.commonUntitled : event.title,
-                  style: TextStyle(
-                    fontSize: AppFontSizes.headline,
-                    fontWeight: FontWeight.bold,
-                    color: event.title.isEmpty ? cs.onSurfaceVariant : null,
+    return MarkSharedSeen(
+      item: current,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.calendarEventTitle),
+          elevation: 0,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              tooltip: l10n.calendarParticipants,
+              onPressed: () => _showCollaborators(event),
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.commonEdit,
+              onPressed:
+                  () => AppNav.editEvent(
+                    context,
+                    event,
+                    occurrence: widget.occurrence,
+                  ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.content_copy_outlined),
+              tooltip: l10n.calendarDuplicateEvent,
+              onPressed:
+                  () => AppNav.duplicateEvent(
+                    context,
+                    event,
+                    occurrence: widget.occurrence,
+                  ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.calendarDeleteEvent,
+              onPressed: () => _delete(event),
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 18,
+                  height: 18,
+                  margin: const EdgeInsets.only(top: 7, right: AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: style.accent,
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
+                Expanded(
+                  child: Text(
+                    event.title.isEmpty ? l10n.commonUntitled : event.title,
+                    style: TextStyle(
+                      fontSize: AppFontSizes.headline,
+                      fontWeight: FontWeight.bold,
+                      color: event.title.isEmpty ? cs.onSurfaceVariant : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (event.isBirthday || event.isNameDay)
+              DetailRow(
+                icon: style.icon ?? Icons.event,
+                iconColor: style.accent,
+                child: Text(
+                  event.isBirthday
+                      ? l10n.calendarBirthday
+                      : l10n.calendarNameDay,
+                ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (event.isBirthday || event.isNameDay)
             DetailRow(
-              icon: style.icon ?? Icons.event,
-              iconColor: style.accent,
+              icon: Icons.calendar_today_outlined,
+              subtitle: formatEventTimeRange(l10n, event),
               child: Text(
-                event.isBirthday ? l10n.calendarBirthday : l10n.calendarNameDay,
+                DateFormat(
+                  'EEEE d MMMM yyyy',
+                ).format(widget.occurrence ?? event.startTime),
               ),
             ),
-          DetailRow(
-            icon: Icons.calendar_today_outlined,
-            subtitle: formatEventTimeRange(l10n, event),
-            child: Text(
-              DateFormat(
-                'EEEE d MMMM yyyy',
-              ).format(widget.occurrence ?? event.startTime),
-            ),
-          ),
-          if (event.location.isNotEmpty)
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => _openLocation(event.location),
-              child: DetailRow(
-                icon: Icons.location_on_outlined,
-                subtitle: l10n.calendarLocationOpenMaps,
-                child: Text(event.location),
+            if (event.location.isNotEmpty)
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _openLocation(event.location),
+                child: DetailRow(
+                  icon: Icons.location_on_outlined,
+                  subtitle: l10n.calendarLocationOpenMaps,
+                  child: Text(event.location),
+                ),
+              ),
+            if (event.recurrence != RecurrenceType.none)
+              DetailRow(
+                icon: Icons.repeat,
+                child: Text(describeRecurrence(l10n, event)),
+              ),
+            if (event.notifiesDayBefore)
+              DetailRow(
+                icon: Icons.notifications_outlined,
+                subtitle: l10n.calendarAlertAt(dayBeforeAt),
+                child: Text(l10n.calendarAlertDayBefore),
+              ),
+            if (!event.isAllDay && event.notifiesSameDay)
+              DetailRow(
+                icon: Icons.notifications_active_outlined,
+                child: Text(eventAlertLabel(l10n, event.alertMinutesBefore)),
+              ),
+            if (event.isAllDay && event.notifiesSameDay)
+              DetailRow(
+                icon: Icons.notifications_active_outlined,
+                subtitle: l10n.calendarAlertAt(alertAt),
+                child: Text(l10n.calendarAlertSameDay),
+              ),
+            if (event.description.isNotEmpty)
+              DetailRow(
+                icon: Icons.notes,
+                child: SelectableText(event.description),
+              ),
+            if (members.isNotEmpty)
+              CollaboratorsSection(
+                members: members,
+                onTap: () => _showCollaborators(event),
+              ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              lastModifiedText(context, event, ref.watch(currentUidProvider)),
+              style: TextStyle(
+                fontSize: AppFontSizes.sm,
+                color: cs.onSurfaceVariant,
               ),
             ),
-          if (event.recurrence != RecurrenceType.none)
-            DetailRow(
-              icon: Icons.repeat,
-              child: Text(describeRecurrence(l10n, event)),
-            ),
-          if (event.notifiesDayBefore)
-            DetailRow(
-              icon: Icons.notifications_outlined,
-              subtitle: l10n.calendarAlertAt(dayBeforeAt),
-              child: Text(l10n.calendarAlertDayBefore),
-            ),
-          if (!event.isAllDay && event.notifiesSameDay)
-            DetailRow(
-              icon: Icons.notifications_active_outlined,
-              child: Text(eventAlertLabel(l10n, event.alertMinutesBefore)),
-            ),
-          if (event.isAllDay && event.notifiesSameDay)
-            DetailRow(
-              icon: Icons.notifications_active_outlined,
-              subtitle: l10n.calendarAlertAt(alertAt),
-              child: Text(l10n.calendarAlertSameDay),
-            ),
-          if (event.description.isNotEmpty)
-            DetailRow(
-              icon: Icons.notes,
-              child: SelectableText(event.description),
-            ),
-          if (members.isNotEmpty)
-            CollaboratorsSection(
-              members: members,
-              onTap: () => _showCollaborators(event),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.commonLastModified(
-              DateFormat('dd MMM, HH:mm').format(event.updatedAt),
-            ),
-            style: TextStyle(
-              fontSize: AppFontSizes.sm,
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

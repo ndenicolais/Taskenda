@@ -240,10 +240,26 @@ mixin SharedItems<T extends Shareable<T>> on FirestoreListMutations<T> {
   }
 
   /// [item] with the sharing the state has for it: editors and undo
-  /// histories work on copies that may predate a sharing change.
+  /// histories work on copies that may predate a sharing change. If its
+  /// shared content changed, it is marked as changed by this user
+  /// ([Shareable.updatedBy]), so the other members see it; else it keeps
+  /// who changed it last.
   T withCurrentSharing(T item) {
     final current = itemById(item.id);
-    return current == null ? item : item.withSharingOf(current);
+    if (current == null) return item;
+    final shared = item.withSharingOf(current);
+    if (shared.sameSharedContent(current)) {
+      final by = current.updatedBy;
+      return by == null || by == shared.updatedBy
+          ? shared
+          : shared.withLastEdit(by, shared.updatedAt);
+    }
+    // Some edits (a tick) don't set the edit time themselves.
+    final at =
+        shared.updatedAt.isAfter(current.updatedAt)
+            ? shared.updatedAt
+            : DateTime.now();
+    return shared.withLastEdit(sharingUid, at);
   }
 
   /// An item neither shared by nor with this user: one plain document.

@@ -8,6 +8,8 @@
 // Contact: ndn21dev@gmail.com
 // GitHub: https://github.com/ndenicolais
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'share_member.dart';
 
@@ -89,6 +91,26 @@ mixin Shareable<T extends Shareable<T>> {
 
   /// This item with [sharing] instead of its own.
   T withSharing(Sharing sharing);
+
+  /// Uid of who last changed the shared content ([sharedContentKeys]): the
+  /// other members see a mark on the item until they open it. Null on items
+  /// saved before it existed.
+  String? get updatedBy;
+
+  DateTime get updatedAt;
+
+  /// This item as changed by [uid] at [at].
+  T withLastEdit(String uid, DateTime at);
+
+  /// True if [other] has the same shared content (who changed it and when
+  /// aside).
+  bool sameSharedContent(Shareable<dynamic> other) {
+    Map<String, dynamic> content(Shareable<dynamic> item) =>
+        item.sharedContentJson()
+          ..remove('updatedAt')
+          ..remove('updatedBy');
+    return jsonEncode(content(this)) == jsonEncode(content(other));
+  }
 
   String? get ownerId => sharing.ownerId;
   ShareMember? get owner => sharing.owner;

@@ -17,6 +17,7 @@ import '../../models/calendar_model.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import 'calendar_event_style.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 /// Formats the time range of an entry (a single time when it has no end),
 /// or "Tutto il giorno" for all-day entries.
@@ -212,11 +213,10 @@ class CalendarEventListTile extends StatelessWidget {
         if (event.isShared)
           Padding(
             padding: const EdgeInsets.only(left: AppSpacing.sm),
-            child: Icon(
-              Icons.people_outline,
+            child: SharedIcon(
+              item: event,
               size: 16,
               color: style.foreground.withValues(alpha: 0.85),
-              semanticLabel: context.l10n.shareSharedLabel,
             ),
           ),
         if (selected)

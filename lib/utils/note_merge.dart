@@ -300,12 +300,13 @@ List<ChecklistItem> mergeChecklist(
   return merged;
 }
 
-/// True if [a] and [b] are different versions of a note: edit time and
-/// place in the custom order aside.
+/// True if [a] and [b] are different versions of a note: who changed it and
+/// when, and its place in the custom order, aside.
 bool noteDiffers(NoteModel a, NoteModel b) {
   Map<String, dynamic> json(NoteModel n) =>
       n.toJson()
         ..remove('updatedAt')
+        ..remove('updatedBy')
         ..remove('sortIndex');
   return !_sameJson(json(a), json(b));
 }

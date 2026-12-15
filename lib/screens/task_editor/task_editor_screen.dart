@@ -13,11 +13,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../models/task_model.dart';
 import '../../models/subtask_model.dart';
 import '../../models/task_change_history.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/settings/ui_provider.dart';
 import '../../providers/tasks_provider.dart';
 import '../../providers/tasks_undo_redo_provider.dart';
@@ -36,6 +36,7 @@ import 'task_editor_app_bar.dart';
 import 'task_editor_bottom_bar.dart';
 import 'task_info_section.dart';
 import 'task_subtasks_section.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 class TaskEditorScreen extends ConsumerStatefulWidget {
   const TaskEditorScreen({super.key, required this.task, this.occurrence});
@@ -620,8 +621,12 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: Text(
-                context.l10n.commonLastModified(
-                  DateFormat('dd MMM, HH:mm').format(_task.updatedAt),
+                // The saved version: who changed it last.
+                lastModifiedText(
+                  context,
+                  ref.watch(tasksByIdProvider.select((m) => m[_task.id])) ??
+                      _task,
+                  ref.watch(currentUidProvider),
                 ),
                 style: TextStyle(
                   fontSize: AppFontSizes.sm,

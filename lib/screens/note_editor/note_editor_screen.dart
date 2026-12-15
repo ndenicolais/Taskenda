@@ -22,6 +22,7 @@ import '../../models/change_history.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notes_provider.dart';
 import '../../providers/notes_undo_redo_provider.dart';
+import '../../providers/seen_edits_provider.dart';
 import '../../providers/settings/ui_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_font_sizes.dart';
@@ -35,6 +36,7 @@ import '../../widgets/shared/app_dialogs.dart';
 import '../../widgets/shared/collaborators_section.dart';
 import '../../widgets/shared/collaborators_sheet.dart';
 import '../../widgets/shared/error_feedback.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 import '../../widgets/shared/note_hero.dart';
 import '../../widgets/style_editor/color_picker_widget.dart';
 import '../../widgets/style_editor/style_editor_sheet.dart';
@@ -245,6 +247,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   /// another device) is merged with what is being typed here, so neither
   /// side's edits are lost.
   void _onRemoteNote(NoteModel remote) {
+    // Open here: someone else's edit of it is seen.
+    if (remote.isShared) ref.read(seenEditsProvider.notifier).markSeen(remote);
     final title = _titleController.text;
     final content = _contentController.markdown;
     final merged = _controller.rebase(remote, title, content);
@@ -832,9 +836,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                     vertical: 6,
                   ),
                   child: Text(
-                    context.l10n.commonLastModified(
-                      DateFormat('dd MMM, HH:mm').format(_note.updatedAt),
-                    ),
+                    lastModifiedText(context, shared, uid),
                     style: TextStyle(
                       fontSize: AppFontSizes.sm,
                       color: effectiveFg.withAlpha(150),

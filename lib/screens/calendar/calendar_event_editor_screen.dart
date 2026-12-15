@@ -13,7 +13,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../models/calendar_model.dart';
 import '../../models/event_template.dart';
 import '../../providers/auth_provider.dart';
@@ -37,6 +36,7 @@ import 'calendar_location_field.dart';
 import 'calendar_new_entry.dart';
 import 'calendar_participants_tile.dart';
 import 'event_template_chips.dart';
+import '../../widgets/shared/shared_edit_mark.dart';
 
 class CalendarEventEditorScreen extends ConsumerStatefulWidget {
   const CalendarEventEditorScreen({
@@ -551,8 +551,12 @@ class _CalendarEventEditorScreenState
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              context.l10n.commonLastModified(
-                DateFormat('dd MMM, HH:mm').format(_event.updatedAt),
+              // The saved version: who changed it last.
+              lastModifiedText(
+                context,
+                ref.watch(eventsByIdProvider.select((m) => m[_event.id])) ??
+                    _event,
+                ref.watch(currentUidProvider),
               ),
               style: TextStyle(
                 fontSize: AppFontSizes.sm,

@@ -133,7 +133,8 @@ service cloud.firestore {
     match /{path=**}/notes/{noteId} {
       allow read: if isCollaborator();
       allow update: if collaboratorUpdate([
-        'title', 'content', 'type', 'style', 'checklistItems', 'updatedAt'
+        'title', 'content', 'type', 'style', 'checklistItems', 'updatedAt',
+        'updatedBy'
       ]);
     }
 
@@ -141,7 +142,7 @@ service cloud.firestore {
       allow read: if isCollaborator();
       allow update: if collaboratorUpdate([
         'title', 'description', 'isCompleted', 'dueDate', 'recurrence',
-        'recurrenceExceptions', 'subtasks', 'updatedAt'
+        'recurrenceExceptions', 'subtasks', 'updatedAt', 'updatedBy'
       ]);
     }
 
@@ -152,7 +153,8 @@ service cloud.firestore {
         'startTime',
         'endTime', 'isAllDay', 'isBirthday', 'isNameDay', 'recurrence',
         'recurrenceEndDate', 'recurrenceInterval', 'recurrenceWeekdays',
-        'recurrenceMonthWeek', 'recurrenceExceptions', 'updatedAt'
+        'recurrenceMonthWeek', 'recurrenceExceptions', 'updatedAt',
+        'updatedBy'
       ]);
     }
   }

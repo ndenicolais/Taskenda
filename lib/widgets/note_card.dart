@@ -23,6 +23,7 @@ import '../utils/markdown_text.dart';
 import 'shared/note_hero.dart';
 import 'shared/error_feedback.dart';
 import 'shared/tag_chip.dart';
+import 'shared/shared_edit_mark.dart';
 
 class NoteCard extends ConsumerWidget {
   const NoteCard({
@@ -227,11 +228,10 @@ class NoteCard extends ConsumerWidget {
                               padding: const EdgeInsets.only(
                                 right: AppSpacing.xs,
                               ),
-                              child: Icon(
-                                Icons.people_outline,
+                              child: SharedIcon(
+                                item: note,
                                 size: 14,
                                 color: s.fontColor?.withAlpha(153),
-                                semanticLabel: l10n.shareSharedLabel,
                               ),
                             ),
                           if (note.reminder != null)

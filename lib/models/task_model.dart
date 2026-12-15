@@ -32,7 +32,12 @@ class TaskModel with Shareable<TaskModel> {
   List<String> tags;
   List<SubtaskModel> subtasks;
   final DateTime createdAt;
+  @override
   DateTime updatedAt;
+
+  /// Uid of who last changed the shared content (see [Shareable.updatedBy]).
+  @override
+  String? updatedBy;
   @override
   DateTime? deletedAt;
 
@@ -57,6 +62,7 @@ class TaskModel with Shareable<TaskModel> {
     List<SubtaskModel>? subtasks,
     DateTime? createdAt,
     DateTime? updatedAt,
+    this.updatedBy,
     this.deletedAt,
     this.sharing = Sharing.none,
   }) : id = id ?? const Uuid().v4(),
@@ -139,6 +145,7 @@ class TaskModel with Shareable<TaskModel> {
     List<String>? tags,
     List<SubtaskModel>? subtasks,
     DateTime? updatedAt,
+    String? updatedBy,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
   }) {
@@ -158,12 +165,17 @@ class TaskModel with Shareable<TaskModel> {
       subtasks: subtasks ?? this.subtasks,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       sharing: sharing,
     );
   }
 
   // ─── Sharing ──────────────────────────────────────────────────────────────
+
+  @override
+  TaskModel withLastEdit(String uid, DateTime at) =>
+      copyWith(updatedBy: uid, updatedAt: at);
 
   @override
   TaskModel withSharing(Sharing sharing) => TaskModel(
@@ -182,6 +194,7 @@ class TaskModel with Shareable<TaskModel> {
     subtasks: subtasks,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    updatedBy: updatedBy,
     deletedAt: deletedAt,
     sharing: sharing,
   );
@@ -197,6 +210,7 @@ class TaskModel with Shareable<TaskModel> {
     'recurrenceExceptions',
     'subtasks',
     'updatedAt',
+    'updatedBy',
   ];
 
   @override
@@ -204,6 +218,7 @@ class TaskModel with Shareable<TaskModel> {
 
   @override
   List<String> get optionalKeys => const [
+    'updatedBy',
     'dueDate',
     'listId',
     'recurrenceExceptions',
@@ -240,6 +255,7 @@ class TaskModel with Shareable<TaskModel> {
       subtasks: subtasks,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      updatedBy: updatedBy,
       deletedAt:
           p['deletedAt'] != null
               ? DateTime.parse(p['deletedAt'] as String)
@@ -268,6 +284,7 @@ class TaskModel with Shareable<TaskModel> {
     'subtasks': subtasks.map((s) => s.toJson()).toList(),
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
+    if (updatedBy != null) 'updatedBy': updatedBy,
     if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
   };
 
@@ -324,6 +341,7 @@ class TaskModel with Shareable<TaskModel> {
         json['deletedAt'] != null
             ? DateTime.parse(json['deletedAt'] as String)
             : null,
+    updatedBy: json['updatedBy'] as String?,
     sharing: Sharing.fromJson(json),
   );
 }

@@ -157,7 +157,12 @@ class NoteModel with Shareable<NoteModel> {
   List<String> linkedNoteIds;
   List<String> tags;
   final DateTime createdAt;
+  @override
   DateTime updatedAt;
+
+  /// Uid of who last changed the shared content (see [Shareable.updatedBy]).
+  @override
+  String? updatedBy;
   @override
   DateTime? deletedAt;
 
@@ -186,6 +191,7 @@ class NoteModel with Shareable<NoteModel> {
     List<String>? tags,
     DateTime? createdAt,
     DateTime? updatedAt,
+    this.updatedBy,
     this.deletedAt,
     this.sortIndex,
     this.sharing = Sharing.none,
@@ -212,6 +218,7 @@ class NoteModel with Shareable<NoteModel> {
     List<String>? linkedNoteIds,
     List<String>? tags,
     DateTime? updatedAt,
+    String? updatedBy,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
     int? sortIndex,
@@ -231,6 +238,7 @@ class NoteModel with Shareable<NoteModel> {
       tags: tags ?? this.tags,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       sortIndex: sortIndex ?? this.sortIndex,
       sharing: sharing,
@@ -238,6 +246,10 @@ class NoteModel with Shareable<NoteModel> {
   }
 
   // ─── Sharing ──────────────────────────────────────────────────────────────
+
+  @override
+  NoteModel withLastEdit(String uid, DateTime at) =>
+      copyWith(updatedBy: uid, updatedAt: at);
 
   @override
   NoteModel withSharing(Sharing sharing) => NoteModel(
@@ -255,6 +267,7 @@ class NoteModel with Shareable<NoteModel> {
     tags: tags,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    updatedBy: updatedBy,
     deletedAt: deletedAt,
     sortIndex: sortIndex,
     sharing: sharing,
@@ -270,13 +283,14 @@ class NoteModel with Shareable<NoteModel> {
     'style',
     'checklistItems',
     'updatedAt',
+    'updatedBy',
   ];
 
   @override
   List<String> get sharedContentKeys => sharedKeys;
 
   @override
-  List<String> get optionalKeys => const ['reminder', 'deletedAt'];
+  List<String> get optionalKeys => const ['reminder', 'deletedAt', 'updatedBy'];
 
   /// Per-user fields of a shared note: what a collaborator stores in their
   /// own `shared_note_prefs/{noteId}`, as pin, archive, reminder, labels and
@@ -313,6 +327,7 @@ class NoteModel with Shareable<NoteModel> {
       tags: (p['tags'] as List<dynamic>?)?.cast<String>() ?? [],
       createdAt: createdAt,
       updatedAt: updatedAt,
+      updatedBy: updatedBy,
       deletedAt:
           p['deletedAt'] != null
               ? DateTime.parse(p['deletedAt'] as String)
@@ -338,6 +353,7 @@ class NoteModel with Shareable<NoteModel> {
     'tags': tags,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
+    if (updatedBy != null) 'updatedBy': updatedBy,
     if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
     if (sortIndex != null) 'sortIndex': sortIndex,
   };
@@ -386,6 +402,7 @@ class NoteModel with Shareable<NoteModel> {
             ? DateTime.parse(json['deletedAt'] as String)
             : null,
     sortIndex: (json['sortIndex'] as num?)?.toInt(),
+    updatedBy: json['updatedBy'] as String?,
     sharing: Sharing.fromJson(json),
   );
 }

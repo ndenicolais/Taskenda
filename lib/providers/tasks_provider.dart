@@ -288,11 +288,14 @@ class TasksNotifier extends Notifier<List<TaskModel>>
   }
 
   Future<void> toggleComplete(String id) async {
-    final updated = state
-        .firstWhere((t) => t.id == id)
-        .copyWith(
-          isCompleted: !state.firstWhere((t) => t.id == id).isCompleted,
-        );
+    // A shared change: marked as this user's (see withCurrentSharing).
+    final updated = withCurrentSharing(
+      state
+          .firstWhere((t) => t.id == id)
+          .copyWith(
+            isCompleted: !state.firstWhere((t) => t.id == id).isCompleted,
+          ),
+    );
     _syncReminder(updated).ignore();
     await mutate(
       (current) => current.map((t) => t.id == id ? updated : t).toList(),

@@ -193,6 +193,10 @@ describe("collaborators, item in clear", () => {
     await assertSucceeds(updateDoc(note(), { title: "New", content: "x", updatedAt: "now" }));
   });
 
+  test("say who changed it", async () => {
+    await assertSucceeds(updateDoc(note(), { content: "y", updatedAt: "now", updatedBy: BOB }));
+  });
+
   test("never the owner's personal fields", async () => {
     await assertFails(updateDoc(note(), { isPinned: true }));
   });
@@ -211,6 +215,7 @@ describe("collaborators, item in clear", () => {
     await assertSucceeds(updateDoc(doc(as(BOB), `users/${CAROL}/tasks/t`), {
       isCompleted: true,
       subtasks: [],
+      updatedBy: BOB,
     }));
     await assertFails(updateDoc(doc(as(BOB), `users/${CAROL}/tasks/t`), { listId: "l" }));
     await assertSucceeds(updateDoc(doc(as(BOB), `users/${CAROL}/calendar_events/c`), {

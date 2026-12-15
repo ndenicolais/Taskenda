@@ -20,6 +20,7 @@ import '../widgets/nav_scaffold.dart';
 import '../widgets/note_card.dart';
 import '../widgets/shared/empty_state.dart';
 import '../widgets/shared/item_card.dart';
+import '../widgets/shared/shared_edit_mark.dart';
 
 /// Everything shared with the user or by them, in events, tasks and notes
 /// tabs, each ordered by date (see `shared_lists_provider.dart`).
@@ -125,8 +126,13 @@ class _SharedList extends ConsumerWidget {
         final names = item.membersExcept(uid).map((m) => m.label).join(', ');
         final date = dateOf(i);
         return ItemCard(
-          leading: Icon(
-            foreign ? Icons.people_outline : Icons.person_add_alt_1_outlined,
+          leading: SharedIcon(
+            item: item,
+            size: 24,
+            icon:
+                foreign
+                    ? Icons.people_outline
+                    : Icons.person_add_alt_1_outlined,
           ),
           title: Text(
             item.title.isEmpty ? l10n.commonUntitled : item.title,

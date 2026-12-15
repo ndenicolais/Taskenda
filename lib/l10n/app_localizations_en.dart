@@ -77,6 +77,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you and someone else edit the same shared note at the same time, both sets of changes are combined instead of one overwriting the other';
 
   @override
+  String get changelog_b3_3 =>
+      'Shared notes, tasks and events show a dot when someone else has changed them, until you open them; once open, you can see who made the last change';
+
+  @override
   String get changelog_b2_1 =>
       'You can duplicate an event: it opens already filled in, with a button to move it to today';
 
@@ -702,6 +706,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String commonLastModified(String date) {
     return 'Last modified: $date';
+  }
+
+  @override
+  String commonLastModifiedBy(String name, String date) {
+    return 'Last modified by $name: $date';
   }
 
   @override
@@ -2735,6 +2744,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareSharedLabel => 'Shared';
+
+  @override
+  String get shareUnseenEditLabel => 'Shared, with new changes';
 
   @override
   String get shareNotificationChannelName => 'Shared notes';
