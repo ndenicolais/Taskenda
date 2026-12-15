@@ -218,6 +218,12 @@ abstract class AppLocalizations {
   /// **'Le note si salvano mentre scrivi: chi condivide la nota vede le modifiche dopo pochi secondi, senza aspettare che tu la chiuda'**
   String get changelog_b3_1;
 
+  /// No description provided for @changelog_b3_2.
+  ///
+  /// In it, this message translates to:
+  /// **'Se tu e un\'altra persona modificate la stessa nota condivisa nello stesso momento, le modifiche di entrambi vengono unite invece di sovrascriversi'**
+  String get changelog_b3_2;
+
   /// No description provided for @changelog_b2_1.
   ///
   /// In it, this message translates to:

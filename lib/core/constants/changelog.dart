@@ -54,7 +54,10 @@ final List<ChangelogEntry> changelogEntries = [
   ChangelogEntry(
     build: 3,
     date: DateTime(2026, 12, 15),
-    items: [ChangelogItem(ChangeType.improved, (l) => l.changelog_b3_1)],
+    items: [
+      ChangelogItem(ChangeType.improved, (l) => l.changelog_b3_1),
+      ChangelogItem(ChangeType.fixed, (l) => l.changelog_b3_2),
+    ],
   ),
   ChangelogEntry(
     build: 2,

@@ -20,6 +20,7 @@
   "changelog_section_fixed": "Correzioni",
   "changelog_section_security": "Sicurezza",
   "changelog_b3_1": "Le note si salvano mentre scrivi: chi condivide la nota vede le modifiche dopo pochi secondi, senza aspettare che tu la chiuda",
+  "changelog_b3_2": "Se tu e un'altra persona modificate la stessa nota condivisa nello stesso momento, le modifiche di entrambi vengono unite invece di sovrascriversi",
   "changelog_b2_1": "Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi",
   "changelog_b2_2": "Scegliendo i partecipanti trovi subito le persone con cui hai già condiviso qualcosa",
   "changelog_b2_3": "Annulla e Ripeti funzionano su tutte le note, anche modificando il testo a metà",

@@ -73,6 +73,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notes are saved as you type: the people you share a note with see the changes within seconds, without waiting for you to close it';
 
   @override
+  String get changelog_b3_2 =>
+      'If you and someone else edit the same shared note at the same time, both sets of changes are combined instead of one overwriting the other';
+
+  @override
   String get changelog_b2_1 =>
       'You can duplicate an event: it opens already filled in, with a button to move it to today';
 

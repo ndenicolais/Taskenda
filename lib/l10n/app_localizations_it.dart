@@ -73,6 +73,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le note si salvano mentre scrivi: chi condivide la nota vede le modifiche dopo pochi secondi, senza aspettare che tu la chiuda';
 
   @override
+  String get changelog_b3_2 =>
+      'Se tu e un\'altra persona modificate la stessa nota condivisa nello stesso momento, le modifiche di entrambi vengono unite invece di sovrascriversi';
+
+  @override
   String get changelog_b2_1 =>
       'Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi';
 
