@@ -15,6 +15,7 @@ import '../../models/note_model.dart';
 import '../../providers/labels_provider.dart';
 import '../../providers/notes_provider.dart';
 import '../../providers/notes_undo_redo_provider.dart';
+import '../../utils/note_merge.dart';
 import '../../utils/notification_service.dart';
 
 /// Owns [NoteEditorScreen]'s note state and every Firestore/notification
@@ -25,13 +26,22 @@ import '../../utils/notification_service.dart';
 class NoteEditorController extends ChangeNotifier {
   NoteEditorController({required WidgetRef ref, required NoteModel initialNote})
     : _ref = ref,
-      _note = initialNote {
+      _note = initialNote,
+      _base = initialNote {
     _isNew = ref.read(notesProvider).every((n) => n.id != initialNote.id);
   }
 
   final WidgetRef _ref;
   NoteModel _note;
+
+  /// The last version of the note this editor read or wrote: what the local
+  /// edits started from, the base of a merge with someone else's version.
+  NoteModel _base;
   late bool _isNew;
+
+  /// The note was added by this editor (an autosave while typing): emptied
+  /// again, it is removed instead of left as an empty note.
+  bool _addedHere = false;
   bool _isSaving = false;
   bool _softDeleted = false;
 
@@ -49,25 +59,41 @@ class NoteEditorController extends ChangeNotifier {
 
   /// Persists the current note (with [title]/[content] trimmed in), adding
   /// it if this is a brand-new note. No-ops if the note was soft-deleted, or
-  /// if it's new and still empty.
+  /// if it's new and still empty. A note this editor added and the user
+  /// emptied again is removed, and counts as new again.
   Future<void> save(String title, String content) async {
     if (_softDeleted) return;
-    if (_isNew && _isEmpty(title, content)) return;
+    if (_isEmpty(title, content)) {
+      if (_isNew) return;
+      if (_addedHere && _note.audioNotes.isEmpty && _note.reminder == null) {
+        _isNew = true;
+        _addedHere = false;
+        return _ref.read(notesProvider.notifier).deleteNote(_note.id);
+      }
+    }
 
-    final updated = _note.copyWith(
+    var updated = _note.copyWith(
       title: title.trim(),
       content: content.trim(),
       updatedAt: DateTime.now(),
     );
+    // Saved meanwhile by someone else (not yet merged by [rebase]): their
+    // changes are merged in, not overwritten.
+    final latest = _isNew ? null : _latest();
+    if (latest != null && noteDiffers(latest, _base)) {
+      updated = mergeNote(base: _base, mine: updated, theirs: latest);
+    }
 
     final Future<void> pending;
     if (_isNew) {
       pending = _ref.read(notesProvider.notifier).addNote(updated);
       _isNew = false;
+      _addedHere = true;
     } else {
       pending = _ref.read(notesProvider.notifier).updateNote(updated);
     }
     _note = updated;
+    _base = updated;
     _isSaving = true;
     notifyListeners();
 
@@ -78,6 +104,33 @@ class NoteEditorController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  NoteModel? _latest() {
+    for (final n in _ref.read(notesProvider)) {
+      if (n.id == _note.id) return n;
+    }
+    return null;
+  }
+
+  /// Merges [remote], a version of the note saved by someone else (a
+  /// collaborator, or the user on another device), into the note being
+  /// edited, with [title]/[content] the editor's text (unsaved edits
+  /// included). Returns the merged note, or null if [remote] brings nothing
+  /// new (e.g. it is this editor's own save coming back). The merge still
+  /// needs saving if it differs from [remote] (see [needsSave]).
+  NoteModel? rebase(NoteModel remote, String title, String content) {
+    if (_softDeleted || !noteDiffers(remote, _base)) return null;
+    final mine = _note.copyWith(title: title.trim(), content: content.trim());
+    final merged = mergeNote(base: _base, mine: mine, theirs: remote);
+    _base = remote;
+    _note = merged;
+    notifyListeners();
+    return merged;
+  }
+
+  /// True when the note holds local changes [rebase] merged that [remote]
+  /// lacks.
+  bool needsSave(NoteModel merged) => noteDiffers(merged, _base);
 
   /// Applies [update] to the current note and notifies listeners, without
   /// persisting — callers still need to call [save] afterwards.

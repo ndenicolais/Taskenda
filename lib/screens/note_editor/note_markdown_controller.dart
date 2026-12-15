@@ -492,6 +492,45 @@ Color noteLinkColor(Color textColor) =>
 
 // ─── Controller ─────────────────────────────────────────────────────────────
 
+/// [old] with its text replaced by [text], a version of it changed by
+/// someone else: the cursor (and selection) stays on the same text — before
+/// the changed part it doesn't move, after it it follows the text.
+TextEditingValue keepCursorOn(TextEditingValue old, String text) {
+  final prev = old.text;
+  if (prev == text) return old;
+  var pre = 0;
+  final maxPre = math.min(prev.length, text.length);
+  while (pre < maxPre && prev.codeUnitAt(pre) == text.codeUnitAt(pre)) {
+    pre++;
+  }
+  var suf = 0;
+  final maxSuf = math.min(prev.length, text.length) - pre;
+  while (suf < maxSuf &&
+      prev.codeUnitAt(prev.length - 1 - suf) ==
+          text.codeUnitAt(text.length - 1 - suf)) {
+    suf++;
+  }
+  int move(int offset) {
+    if (offset <= pre) return offset;
+    if (offset >= prev.length - suf) return offset + text.length - prev.length;
+    // Inside the changed part: as far from its start, within it.
+    return math.min(offset, text.length - suf);
+  }
+
+  final sel = old.selection;
+  return TextEditingValue(
+    text: text,
+    selection:
+        sel.isValid
+            ? TextSelection(
+              baseOffset: move(sel.baseOffset),
+              extentOffset: move(sel.extentOffset),
+              affinity: sel.affinity,
+            )
+            : TextSelection.collapsed(offset: text.length),
+  );
+}
+
 /// Controller of a note's content that shows the text already formatted
 /// (bold, italic, strikethrough, headings, quotes, code, links, task boxes,
 /// bullets) and never its Markdown syntax: the syntax stays in the text but
@@ -520,6 +559,11 @@ class NoteMarkdownController extends TextEditingController {
               : TextSelection.collapsed(offset: shown.length),
     );
   }
+
+  /// Replaces the content with a version merged with someone else's edits,
+  /// keeping the cursor on the same text (see [keepCursorOn]).
+  void replaceMarkdown(String value) =>
+      super.value = keepCursorOn(super.value, markdownToEditorText(value));
 
   /// Where the last cursor move was asked to go, before [snapNoteCursor]
   /// moved it: a tap on a box lands there (see [toggleBoxAt]).

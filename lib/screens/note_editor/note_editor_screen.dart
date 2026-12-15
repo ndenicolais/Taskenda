@@ -28,6 +28,7 @@ import '../../theme/app_font_sizes.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/audio_service.dart';
 import '../../utils/link_utils.dart';
+import '../../utils/note_merge.dart';
 import '../../utils/picker_defaults.dart';
 import '../../widgets/reminder_banner.dart';
 import '../../widgets/shared/app_dialogs.dart';
@@ -76,6 +77,15 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   late FocusNode _contentFocusNode;
   bool _isApplyingUndoRedo = false;
   Timer? _idleCommitTimer;
+  Timer? _autosaveTimer;
+
+  /// Pause in typing after which the text is saved, so collaborators see it
+  /// without waiting for the editor to be closed.
+  static const _autosaveDelay = Duration(milliseconds: 1500);
+
+  /// A merge with someone else's version kept local edits they lack: it is
+  /// saved at the next autosave even if the text matches the note.
+  bool _mergePending = false;
 
   String _lastTitle = '';
   String _lastContent = '';
@@ -103,6 +113,15 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     _titleController.addListener(_onTitleTextChanged);
     _contentController.addListener(_onContentTextChanged);
 
+    // The note may have changed since the screen that opened it read it.
+    // Not in initState: the merge rebuilds the screen.
+    final latest = ref.read(noteByIdProvider(_note.id));
+    if (latest != null) {
+      scheduleMicrotask(() {
+        if (mounted) _onRemoteNote(latest);
+      });
+    }
+
     if (widget.autoOpenRecorder) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openAudioRecorder());
     }
@@ -112,7 +131,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   /// gesture) saves the text still unsaved, not only the pops PopScope sees.
   @override
   void deactivate() {
-    if (_hasUnsavedText) _save();
+    if (_hasUnsavedText) _save(leaving: true);
     super.deactivate();
   }
 
@@ -123,6 +142,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override
   void dispose() {
     _idleCommitTimer?.cancel();
+    _autosaveTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _titleController.removeListener(_onTitleTextChanged);
@@ -183,6 +203,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   }
 
   void _onTitleTextChanged() {
+    _scheduleAutosave();
     if (_isApplyingUndoRedo) return;
     if (_typedWordBoundary(_titleController.value)) {
       _commitTitleChange(_titleController.text);
@@ -192,6 +213,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   }
 
   void _onContentTextChanged() {
+    _scheduleAutosave();
     if (_isApplyingUndoRedo) return;
     if (_typedWordBoundary(_contentController.value)) {
       _commitContentChange(_contentController.markdown);
@@ -205,6 +227,52 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   void _scheduleIdleCommit() {
     _idleCommitTimer?.cancel();
     _idleCommitTimer = Timer(const Duration(milliseconds: 700), _commitPending);
+  }
+
+  /// Saves the text after [_autosaveDelay] without typing. The listeners
+  /// also fire on cursor moves: only a changed text is written.
+  void _scheduleAutosave() {
+    if (!_mergePending && !_hasUnsavedText) return;
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(_autosaveDelay, () {
+      if (mounted && (_mergePending || _hasUnsavedText)) _save();
+    });
+  }
+
+  // ─── Edits by others ──────────────────────────────────────────────────────
+
+  /// A new version of the note (saved by a collaborator, or by the user on
+  /// another device) is merged with what is being typed here, so neither
+  /// side's edits are lost.
+  void _onRemoteNote(NoteModel remote) {
+    final title = _titleController.text;
+    final content = _contentController.markdown;
+    final merged = _controller.rebase(remote, title, content);
+    if (merged == null) return;
+    // What was typed before the merge is its own undo step.
+    _commitPending();
+    _showMergedText(merged);
+    if (_controller.needsSave(merged)) {
+      _mergePending = true;
+      _scheduleAutosave();
+    }
+  }
+
+  /// Shows [merged]'s title and content in the fields, if a merge changed
+  /// them, with the cursor kept on the same text.
+  void _showMergedText(NoteModel merged) {
+    final title = withEdgesOf(merged.title, _titleController.text);
+    final content = withEdgesOf(merged.content, _contentController.markdown);
+    if (title == _titleController.text &&
+        content == _contentController.markdown) {
+      return;
+    }
+    _isApplyingUndoRedo = true;
+    _titleController.value = keepCursorOn(_titleController.value, title);
+    _contentController.replaceMarkdown(content);
+    _lastTitle = _titleController.text;
+    _lastContent = _contentController.markdown;
+    _isApplyingUndoRedo = false;
   }
 
   void _commitPending() {
@@ -246,11 +314,17 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     _lastContent = newContent;
   }
 
-  void _save() {
+  /// Saves the note, merged with any version saved meanwhile by someone
+  /// else; the merged text is shown unless the editor is [leaving] (its
+  /// fields are being torn down).
+  void _save({bool leaving = false}) {
+    _autosaveTimer?.cancel();
+    _mergePending = false;
     notifyOnError(
       _controller.save(_titleController.text, _contentController.markdown),
       context,
     );
+    if (!leaving) _showMergedText(_note);
   }
 
   // ─── Share ────────────────────────────────────────────────────────────────
@@ -609,9 +683,18 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             .where((n) => _note.linkedNoteIds.contains(n.id))
             .toList();
 
+    ref.listen<NoteModel?>(noteByIdProvider(_note.id), (_, next) {
+      // After the current frame: the fields may not change while building.
+      if (next != null) {
+        scheduleMicrotask(() {
+          if (mounted) _onRemoteNote(next);
+        });
+      }
+    });
+
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _save();
+        if (didPop) _save(leaving: true);
       },
       child: NoteHero(
         noteId: _note.id,

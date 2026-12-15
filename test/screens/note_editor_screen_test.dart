@@ -104,6 +104,58 @@ void main() {
     expect(notifier.state.single.isPinned, isTrue);
   });
 
+  group('edits by others', () {
+    NoteModel stored() => notifier.state.single;
+
+    Future<NoteModel> open(WidgetTester tester) async {
+      final note = NoteModel(title: 'Spesa', content: 'pane\nlatte');
+      await notifier.addNote(note);
+      await tester.pumpWidget(wrap(note));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return note;
+    }
+
+    testWidgets('closing without edits keeps a change saved meanwhile', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await notifier.updateNote(stored().copyWith(content: 'pane\nuova'));
+      await tester.pump();
+
+      Navigator.pop(tester.element(find.byType(NoteEditorScreen)));
+      await tester.pumpAndSettle();
+
+      expect(stored().content, 'pane\nuova');
+    });
+
+    testWidgets('a change saved meanwhile is merged with the typing', (
+      tester,
+    ) async {
+      await open(tester);
+
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        'pane\nlatte\nmiele',
+      );
+      await tester.pump();
+      await notifier.updateNote(stored().copyWith(content: 'PANE\nlatte'));
+      await tester.pump();
+
+      final field = tester.widget<TextField>(find.byType(TextField).at(1));
+      expect(field.controller!.text, 'PANE\nlatte\nmiele');
+
+      // The autosave writes the merge.
+      await tester.pump(const Duration(seconds: 2));
+      expect(stored().content, 'PANE\nlatte\nmiele');
+
+      Navigator.pop(tester.element(find.byType(NoteEditorScreen)));
+      await tester.pumpAndSettle();
+      expect(stored().content, 'PANE\nlatte\nmiele');
+    });
+  });
+
   group('formatted content', () {
     Future<void> open(WidgetTester tester, String content) async {
       final note = NoteModel(title: 'T', content: content);
