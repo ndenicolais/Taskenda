@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Sicurezza'**
   String get changelog_section_security;
 
+  /// No description provided for @changelog_b3_1.
+  ///
+  /// In it, this message translates to:
+  /// **'Le note si salvano mentre scrivi: chi condivide la nota vede le modifiche dopo pochi secondi, senza aspettare che tu la chiuda'**
+  String get changelog_b3_1;
+
   /// No description provided for @changelog_b2_1.
   ///
   /// In it, this message translates to:

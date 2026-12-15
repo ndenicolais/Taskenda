@@ -69,6 +69,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get changelog_section_security => 'Sicurezza';
 
   @override
+  String get changelog_b3_1 =>
+      'Le note si salvano mentre scrivi: chi condivide la nota vede le modifiche dopo pochi secondi, senza aspettare che tu la chiuda';
+
+  @override
   String get changelog_b2_1 =>
       'Puoi duplicare un evento: si apre già compilato, con un pulsante per spostarlo a oggi';
 

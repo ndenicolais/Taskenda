@@ -52,6 +52,11 @@ class ChangelogEntry {
 /// texts are the `changelog_b<build>_<N>` keys of `lib/l10n/app_*.arb`.
 final List<ChangelogEntry> changelogEntries = [
   ChangelogEntry(
+    build: 3,
+    date: DateTime(2026, 12, 15),
+    items: [ChangelogItem(ChangeType.improved, (l) => l.changelog_b3_1)],
+  ),
+  ChangelogEntry(
     build: 2,
     date: DateTime(2026, 12, 10),
     items: [
